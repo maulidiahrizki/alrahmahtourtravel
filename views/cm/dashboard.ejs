@@ -1,0 +1,320 @@
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<body>
+  <div id="app">
+    <div class="main-wrapper main-wrapper-1">
+      <%- include('../partials/navbar') %>
+      <%- include('../partials/sidebar_cm.ejs') %>
+
+      <div class="main-content">
+
+<div class="main-content">
+  <section class="section">
+    <!-- HEADER DASHBOARD -->
+    <div class="section-header" style="margin-top: -9%;">
+      <h1><i class="fas fa-mosque mr-2"></i> Dashboard Conten Manager Umroh</h1>
+      <div class="section-header-breadcrumb">
+        <div class="breadcrumb-item active">
+          <i class="fas fa-home mr-2"></i> Beranda
+        </div>
+      </div>
+    </div>
+
+    <!-- MOTIVASI & DOA -->
+    <div class="row">
+      <div class="col-12">
+        <div class="hero-quote text-center">
+          <h3><i class="fas fa-quote-left mr-2"></i> "Bersegeralah menuju ampunan Allah dan surga-Nya!"</h3>
+          <p class="mb-0">QS. Ali Imran: 133</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- WIDGET SPIRITUAL -->
+    <div class="row mt-4">
+      <!-- WAKTU SHALAT -->
+      <div class="col-lg-4 col-md-6 col-sm-6 col-12">
+        <div class="card">
+          <div class="card-header bg-primary text-white">
+            <h4><i class="fas fa-clock mr-2"></i> Jadwal Shalat</h4>
+          </div>
+          <div class="card-body">
+            <div class="prayer-time">
+              <div class="prayer-item">
+                <span>Subuh</span>
+                <strong>04:30</strong>
+              </div>
+              <div class="prayer-item">
+                <span>Dzuhur</span>
+                <strong>12:15</strong>
+              </div>
+              <div class="prayer-item">
+                <span>Ashar</span>
+                <strong>15:30</strong>
+              </div>
+              <div class="prayer-item">
+                <span>Maghrib</span>
+                <strong>18:20</strong>
+              </div>
+              <div class="prayer-item">
+                <span>Isya</span>
+                <strong>19:45</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- DOA HARIAN -->
+      <div class="col-lg-4 col-md-6 col-sm-6 col-12">
+        <div class="card">
+          <div class="card-header bg-success text-white">
+            <h4><i class="fas fa-hands-praying mr-2"></i> Doa Hari Ini</h4>
+          </div>
+          <div class="card-body">
+            <div class="arabic-text text-right mb-3">
+              رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ
+            </div>
+            <p class="mb-0">
+              <strong>Artinya:</strong> "Ya Allah, berikanlah kebaikan di dunia dan akhirat, dan lindungilah kami dari siksa neraka." (QS. Al-Baqarah: 201)
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- TIPS UMROH -->
+      <div class="col-lg-4 col-md-12 col-12 col-sm-12">
+        <div class="card">
+          <div class="card-header bg-warning text-white">
+            <h4><i class="fas fa-lightbulb mr-2"></i> Tips Umroh</h4>
+          </div>
+          <div class="card-body">
+            <ul class="tips-list list-unstyled">
+              <li><i class="fas fa-check-circle"></i> Perbanyak istighfar sebelum berangkat</li>
+              <li><i class="fas fa-check-circle"></i> Hafalkan doa-doa ma'tsur</li>
+              <li><i class="fas fa-check-circle"></i> Bawa obat pribadi</li>
+              <li><i class="fas fa-check-circle"></i> Patuhi panduan mutawwif</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h4><i class="fas fa-bolt mr-2"></i> Akses Cepat</h4>
+          </div>
+          <div class="card-body">
+            <div class="row text-center">
+              <div class="col-6 col-md-3 col-lg-3">
+                <a href="#" class="btn btn-primary quick-action-btn">
+                  <i class="fas fa-users"></i>
+                </a>
+                <h6 class="mt-2">Data Jamaah</h6>
+              </div>
+              <div class="col-6 col-md-3 col-lg-3">
+                <a href="#" class="btn btn-success quick-action-btn">
+                  <i class="fas fa-money-bill-wave"></i>
+                </a>
+                <h6 class="mt-2">Pembayaran</h6>
+              </div>
+              <div class="col-6 col-md-3 col-lg-3">
+                <a href="#" class="btn btn-info quick-action-btn">
+                  <i class="fas fa-file-alt"></i>
+                </a>
+                <h6 class="mt-2">Laporan</h6>
+              </div>
+              <div class="col-6 col-md-3 col-lg-3">
+                <a href="#" class="btn btn-warning quick-action-btn">
+                  <i class="fas fa-question-circle"></i>
+                </a>
+                <h6 class="mt-2">Bantuan</h6>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+      </div>
+    </div>
+  </div>
+
+  <%- include('../partials/footer.ejs') %>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <style>
+ .main-content {
+    margin-left: 11% !important;
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+    width: 90% !important;
+    max-width: 87% !important;
+  }
+
+
+  /* PERBAIKAN TAMPILAN KARTU */
+  .card {
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+  }
+
+  .card-header {
+    padding: 20px 25px !important;
+    border-bottom: 1px solid rgba(0,0,0,0.05) !important;
+  }
+
+  /* STYLE KHUSUS DASHBOARD */
+  .hero-quote {
+    font-size: 1.5rem;
+    line-height: 1.6;
+    padding: 30px;
+    background: linear-gradient(135deg, #6777ef 0%, #2d4cc8 100%);
+    color: white;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(103, 119, 239, 0.3);
+  }
+
+  .prayer-time {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .prayer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: rgba(103, 119, 239, 0.1);
+    border-radius: 6px;
+    transition: all 0.3s;
+  }
+
+  .prayer-item:hover {
+    background-color: rgba(103, 119, 239, 0.2);
+  }
+
+  .prayer-item strong {
+    font-size: 1.2rem;
+    color: #6777ef;
+  }
+
+  .arabic-text {
+    font-family: 'Traditional Arabic', 'Amiri', serif;
+    font-size: 1.8rem;
+    line-height: 2.5rem;
+    color: #28a745;
+  }
+
+  .quick-action-btn {
+    width: 70px;
+    height: 70px;
+    border-radius: 50% !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+  }
+
+  .quick-action-btn:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+  }
+
+  .tips-list li {
+    padding: 8px 0;
+    border-bottom: 1px dashed #eee;
+    display: flex;
+    align-items: center;
+  }
+
+  .tips-list li:last-child {
+    border-bottom: none;
+  }
+
+  .tips-list i {
+    margin-right: 10px;
+    color: #6777ef;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .hero-quote {
+      font-size: 1.2rem;
+      padding: 20px;
+    }
+    
+    .quick-action-btn {
+      width: 50px;
+      height: 50px;
+      font-size: 1.2rem;
+    }
+    
+    .arabic-text {
+      font-size: 1.4rem;
+      line-height: 2rem;
+    }
+  }
+
+#passwordModal .modal-content {
+    border: 3px solid #dc3545;
+    border-radius: 10px;
+  }
+  
+  #passwordModal .modal-header {
+    background-color: #dc3545;
+    color: white;
+    border-radius: 7px 7px 0 0;
+  }
+  
+  #passwordModal .modal-title {
+    font-weight: bold;
+  }
+  
+  #passwordModal .modal-body {
+    padding: 20px;
+  }
+  
+  #passwordModal .form-group {
+    margin-bottom: 15px;
+  }
+  
+  #passwordModal .btn-block {
+    margin-top: 20px;
+    font-weight: bold;
+  }
+
+  .swal2-popup .form-control {
+  border: 1px solid #ddd;
+  padding: 10px;
+  border-radius: 4px;
+}
+.swal2-popup .btn-primary {
+  background-color: #0a5c36;
+}
+
+    /* Style untuk error message di dalam modal */
+    .swal2-popup .swal2-validation-message {
+      background: #fee2e2 !important;
+      color: #dc2626 !important;
+      padding: 1em !important;
+      margin-top: 1rem !important;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+  </style>
+</body>

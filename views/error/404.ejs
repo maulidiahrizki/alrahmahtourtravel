@@ -1,0 +1,123 @@
+<div class="error-container">
+  <div class="error-content">
+    <!-- Icon 404 -->
+    <div class="error-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="#6777ef" stroke-width="2">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+        <path d="M12 16v-4m0-4h.01"/>
+      </svg>
+    </div>
+    
+    <!-- Judul & Pesan -->
+    <h1 class="error-title">404</h1>
+    <p class="error-message">Halaman yang kamu cari hilang di alam mimpi</p>
+    
+    <!-- Tombol -->
+    <div class="error-actions">
+      <a href="/dashboard" class="error-btn primary">
+        <i class="fas fa-home"></i> Kembali ke Dashboard
+      </a>
+      <button onclick="history.back()" class="error-btn secondary">
+        <i class="fas fa-arrow-left"></i> Kembali
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Base Style */
+  .error-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    background: #f8f9fa;
+    padding: 20px;
+  }
+  
+  .error-content {
+    text-align: center;
+    max-width: 500px;
+    padding: 40px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    animation: fadeIn 0.6s ease-out;
+  }
+  
+  /* Icon Style */
+  .error-icon {
+    margin-bottom: 24px;
+    animation: bounce 2s infinite;
+  }
+  
+  /* Text Style */
+  .error-title {
+    font-size: 72px;
+    margin: 0;
+    color: #6777ef;
+    line-height: 1;
+  }
+  
+  .error-message {
+    font-size: 18px;
+    color: #6c757d;
+    margin: 16px 0 32px;
+  }
+  
+  /* Button Style */
+  .error-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  
+  .error-btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+  
+  .error-btn i {
+    font-size: 14px;
+  }
+  
+  .primary {
+    background: #6777ef;
+    color: white;
+    border: 2px solid #6777ef;
+  }
+  
+  .secondary {
+    background: white;
+    color: #6777ef;
+    border: 2px solid #6777ef;
+  }
+  
+  .primary:hover {
+    background: #5166ea;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(103, 119, 239, 0.3);
+  }
+  
+  .secondary:hover {
+    background: #f0f3ff;
+    transform: translateY(-2px);
+  }
+  
+  /* Animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+</style>

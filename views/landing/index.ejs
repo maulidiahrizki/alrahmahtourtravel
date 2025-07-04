@@ -1,0 +1,658 @@
+<%- include('../partials-2/head') %>
+
+<body>
+    <%- include('../partials-2/navbar') %>
+
+
+<section id="beranda"
+    <header class="header">
+        <video autoplay muted loop class="video-bg">
+            <source src="/images/hero-bg.mp4" type="video/mp4">
+            Your browser does not support HTML5 video.
+        </video>
+
+        <div class="header-content">
+            <div class="header-title">
+                <h1>AL - RAHMAH</h1>
+                <h2>TRAVEL HAJI DAN UMROH</h2>
+            </div>
+            <p>"Menjadikan Setiap Perjalanan Spiritual Anda Sebagai Pengalaman Ibadah yang Tak Terlupakan dan Penuh Keberkahan"</p>
+        </div>
+
+        <div class="scroll-down" onclick="scrollToAbout()">
+    <i class="fas fa-chevron-down"></i>
+</div>
+    </header>
+</section>
+
+
+<section id="tentang-kami" class="py-16 px-4 md:px-20 bg-white">
+            <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-10 items-center">
+
+              <div class="grid grid-cols-3 gap-4 items-stretch">
+                <div class="col-span-2">
+                  <img src="images/tentangkami1.jpg" alt="jamaah utama" class="w-full h-full object-cover rounded-xl shadow-md">
+                </div>
+                <div class="flex flex-col gap-4">
+                  <img src="images/tentangkami2.jpg" alt="jamaah 2" class="w-full h-full object-cover rounded-xl shadow-md">
+                  <img src="images/tentangkami3.jpg" alt="jamaah 3" class="w-full h-full object-cover rounded-xl shadow-md">
+                </div>
+              </div>
+
+              <div>
+                <p class="uppercase text-orange-500 font-semibold mb-2">Tentang Kami</p>
+                <h2 class="text-4xl font-bold mb-4 text-gray-900 leading-snug">
+                  Al Rahmah Haji & Umroh <span class="text-orange-500">Inspires</span> Your Spiritual Journey.
+                </h2>
+                <p class="text-gray-600 mb-6 leading-relaxed">
+                  Kami telah melayani ribuan jamaah untuk menunaikan ibadah haji dan umroh dengan aman, nyaman, dan penuh keberkahan. Dengan pengalaman lebih dari 10 tahun, Al Rahmah berkomitmen untuk menjadi sahabat setia ibadah Anda ke tanah suci.
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="flex items-start gap-3">
+                      <div class="bg-orange-100 p-3 rounded-full text-orange-600 text-xl">🎓</div>
+                      <div>
+                        <h4 class="font-bold text-gray-900">Pembinaan Jamaah</h4>
+                        <p class="text-sm text-gray-600">Kami memberikan manasik dan bimbingan ibadah sebelum keberangkatan.</p>
+                      </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                      <div class="bg-orange-100 p-3 rounded-full text-orange-600 text-xl">🌍</div>
+                      <div>
+                        <h4 class="font-bold text-gray-900">Layanan Terintegrasi</h4>
+                        <p class="text-sm text-gray-600">Mulai dari visa, transportasi, hingga akomodasi, semua kami urus.</p>
+                      </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                      <div class="bg-orange-100 p-3 rounded-full text-orange-600 text-xl">⏳</div>
+                      <div>
+                        <h4 class="font-bold text-gray-900">>10 Tahun Pengalaman</h4>
+                        <p class="text-sm text-gray-600">Sudah lebih dari satu dekade kami mendampingi jamaah menunaikan ibadah ke Tanah Suci.</p>
+                      </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                      <div class="bg-orange-100 p-3 rounded-full text-orange-600 text-xl">🤝</div>
+                      <div>
+                        <h4 class="font-bold text-gray-900">Tim Profesional & Ramah</h4>
+                        <p class="text-sm text-gray-600">Didukung oleh tim yang berpengalaman, ramah, dan siap membantu selama perjalanan.</p>
+                      </div>
+                    </div>
+                  </div>
+
+
+                <div class="flex flex-wrap items-center gap-4">
+<button onclick="document.getElementById('modalWA').classList.remove('hidden')" class="bg-orange-500 text-white px-5 py-3 rounded-lg shadow hover:bg-orange-600 transition">
+    Segera Konsultasi dengan Kami
+</button>
+                      <div class="flex items-center gap-2 text-green-600 font-semibold">
+                        <i class="fas fa-phone-alt text-red-500"></i>
+                        +62 812 3144 819
+                      </div>
+
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+<!-- MODAL BUTTON WA KONSULTASI -->
+<!-- Modal WA -->
+<div id="modalWA" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 px-4">
+  <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-lg relative">
+<button onclick="document.getElementById('modalWA').classList.add('hidden')" class="absolute top-3 right-4 text-gray-400 hover:text-red-500 text-2xl leading-none">
+  &times;
+</button>
+
+
+    <div class="text-center mb-6">
+      <h3 class="text-2xl font-bold text-gray-800 mb-2">Konsultasi dengan Tim Al Rahmah</h3>
+      <p class="text-gray-600 text-sm">Silakan pilih salah satu admin di bawah ini untuk memulai percakapan melalui WhatsApp.</p>
+    </div>
+
+<div class="flex flex-col gap-4">
+  <a href="https://wa.me/628123144819?text=Assalamu%27alaikum%2C%20saya%20tertarik%20untuk%20berkonsultasi%20dengan%20Al%20Rahmah.%20Apakah%20saat%20ini%20tim%20Al%20Rahmah%20bersedia%20meluangkan%20waktu%20untuk%20membantu%20saya%3F" target="_blank" class="flex items-center justify-between px-4 py-3 rounded-xl border hover:bg-green-50 transition">
+    <span class="text-gray-800 font-medium">Admin 1 - 0812 3144 819</span>
+    <i class="fab fa-whatsapp text-green-600 text-xl"></i>
+  </a>
+
+  <a href="https://wa.me/6285704639627?text=Assalamu%27alaikum%2C%20saya%20tertarik%20untuk%20berkonsultasi%20dengan%20Al%20Rahmah.%20Apakah%20saat%20ini%20tim%20Al%20Rahmah%20bersedia%20meluangkan%20waktu%20untuk%20membantu%20saya%3F" target="_blank" class="flex items-center justify-between px-4 py-3 rounded-xl border hover:bg-green-50 transition">
+    <span class="text-gray-800 font-medium">Admin 2 - 0857 0463 9627</span>
+    <i class="fab fa-whatsapp text-green-600 text-xl"></i>
+  </a>
+
+  <a href="https://wa.me/6287864054633?text=Assalamu%27alaikum%2C%20saya%20tertarik%20untuk%20berkonsultasi%20dengan%20Al%20Rahmah.%20Apakah%20saat%20ini%20tim%20Al%20Rahmah%20bersedia%20meluangkan%20waktu%20untuk%20membantu%20saya%3F" target="_blank" class="flex items-center justify-between px-4 py-3 rounded-xl border hover:bg-green-50 transition">
+    <span class="text-gray-800 font-medium">Admin 3 - 0821 3238 0384</span>
+    <i class="fab fa-whatsapp text-green-600 text-xl"></i>
+  </a>
+</div>
+
+  </div>
+</div>
+
+
+
+
+<section id="paket" class="paket-section">
+    <div class="container">
+        <div class="paket-header">
+            <div class="title-wrapper">
+                <span class="subtitle">Pilihan Terbaik</span>
+                <h2 class="main-title">Paket <span>Ibadah</span> Kami</h2>
+            </div>
+            <div class="header-decoration">
+                <div class="decoration-line"></div>
+                <i class="fas fa-kaaba"></i>
+                <div class="decoration-line"></div>
+            </div>
+            <p class="section-desc">Temukan pengalaman ibadah tak terlupakan dengan paket-paket pilihan kami yang dirancang khusus untuk kenyamanan Anda</p>
+        </div>
+
+        <div class="paket-tabs">
+            <button class="paket-tab active" data-tab="informasi">Informasi Periode 2025</button>
+            <button class="paket-tab" data-tab="regular">Paket Siap Daftar</button>
+        </div>
+
+        <div class="paket-tab-content">
+            <div id="tab-informasi" class="tab-pane active">
+                <div class="paket-informasi-container">
+                    <div class="paket-slider">
+                        </div>
+                    <div class="slider-dots"></div>
+                </div>
+            </div>
+
+            <div id="tab-regular" class="tab-pane">
+                <div class="paket-regular-container">
+                    <div class="paket-slider"> </div>
+                    <div class="slider-dots"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<section id="fasilitas" class="premium-service-section">
+    <div class="premium-container">
+        <div class="premium-header">
+            <span class="premium-subtitle">Pelayanan Spesial</span>
+            <h2 class="premium-title">Layanan <span>Khusus</span> Ibadah</h2>
+            <div class="premium-decoration">
+                <div class="premium-line"></div>
+                <i class="fas fa-star-and-crescent"></i>
+                <div class="premium-line"></div>
+            </div>
+            <p class="premium-desc">Kami hadirkan kemudahan ibadah bagi yang belum bisa berangkat sendiri</p>
+        </div>
+
+        <div class="premium-grid">
+            <div class="premium-card">
+                <div class="premium-card-inner">
+                    <div class="premium-card-front">
+                        <div class="card-icon">
+                            <i class="fas fa-kaaba"></i>
+                        </div>
+                        <h3 class="card-title">Badal Haji</h3>
+                        <p class="card-desc">Pelayanan penunaian ibadah haji bagi yang telah meninggal atau tidak mampu secara fisik</p>
+                        <div class="card-features">
+                            <div class="feature-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Syarat sesuai ketentuan syar'i</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Dilaksanakan oleh ahli ibadah</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Proses transparan</span>
+                            </div>
+                        </div>
+                        <div class="card-cta">
+                            <a href="/layanan-khusus/badal-haji" class="detail-btn">Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="premium-card">
+                <div class="premium-card-inner">
+                    <div class="premium-card-front">
+                        <div class="card-icon">
+                            <i class="fas fa-mosque"></i>
+                        </div>
+                        <h3 class="card-title">Badal Umroh</h3>
+                        <p class="card-desc">Penunaian ibadah umroh bagi yang telah meninggal atau tidak mampu secara fisik</p>
+                        <div class="card-features">
+                            <div class="feature-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Proses sesuai syariat</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Dokumentasi lengkap</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Laporan detail ibadah</span>
+                            </div>
+                        </div>
+                    <div class="card-cta">
+                        <a href="/layanan-khusus/badal-umroh" class="detail-btn">Selengkapnya</a>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<section id="galleri" class="gallery-section">
+    <div class="container">
+        <div class="gallery-header">
+            <span class="gallery-subtitle">Momen Spesial</span>
+            <h2 class="gallery-title">Galeri <span>Perjalanan</span></h2>
+            <div class="gallery-decoration">
+                <div class="gallery-line"></div>
+                <i class="fas fa-camera"></i>
+                <div class="gallery-line"></div>
+            </div>
+            <p class="gallery-desc">Lihat momen-momen indah jamaah kami selama menunaikan ibadah di tanah suci</p>
+        </div>
+
+        <div class="gallery-filters">
+            <button class="filter-btn active" data-filter="all">Semua</button>
+            <button class="filter-btn" data-filter="masjidil_haram">Masjidil Haram</button>
+            <button class="filter-btn" data-filter="masjid_nabawi">Masjid Nabawi</button>
+            <button class="filter-btn" data-filter="jabal_uhud">Jabal Uhud</button>
+            <button class="filter-btn" data-filter="kebun_kurma">Kebun Kurma</button>
+            <button class="filter-btn" data-filter="masjid_quba">Masjid Quba</button>
+            <button class="filter-btn" data-filter="percetakan_alquran">Percetakan Al-Quran</button>
+            <button class="filter-btn" data-filter="jabal_magnet">Jabal Magnet</button>
+            <button class="filter-btn" data-filter="masjid_qiblatain">Masjid Qiblatain</button>
+            <button class="filter-btn" data-filter="jabal_tsur">Jabal Tsur</button>
+            <button class="filter-btn" data-filter="jabal_rahmah">Jabal Rahmah</button>
+            <button class="filter-btn" data-filter="kota_thoif">Kota Thoif</button>
+        </div>
+
+        <div class="gallery-grid-container">
+            <div class="gallery-row landscape-row">
+                <div class="gallery-items landscape-items"></div>
+                <div class="slider-dots landscape-dots"></div>
+            </div>
+
+            <div class="gallery-row portrait-row">
+                <div class="gallery-items portrait-items"></div>
+                <div class="slider-dots portrait-dots"></div>
+            </div>
+
+            <div id="gallery-lightbox" class="lightbox">
+                <span class="close-btn">×</span>
+                <div class="lightbox-content-wrapper">
+                    <div class="lightbox-content-container">
+                        <img class="lightbox-content" id="lightbox-image" alt="Gallery Image">
+                    </div>
+                    <div class="lightbox-caption"></div>
+                </div>
+                <a class="prev-btn">❮</a>
+                <a class="next-btn">❯</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+<section id="testimoni" class="testimoni-section">
+    <div class="container">
+        <div class="testimoni-header">
+            <span class="testimoni-subtitle">Pengalaman Jamaah</span>
+            <h2 class="testimoni-title">Testimoni <span>Jamaah</span></h2>
+            <div class="testimoni-decoration">
+                <div class="testimoni-line"></div>
+                <i class="fas fa-star"></i>
+                <div class="testimoni-line"></div>
+            </div>
+            <p class="testimoni-desc">Lihat pengalaman jamaah yang telah menunaikan ibadah bersama kami</p>
+        </div>
+
+        <div class="testimoni-slider-container">
+            <div class="testimoni-slider">
+                <!-- Konten akan diisi oleh JavaScript -->
+            </div>
+
+            <button class="testimoni-nav testimoni-prev">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="testimoni-nav testimoni-next">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</section>
+
+
+
+
+
+<section class="contact-form-section" id="contact-form">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-subtitle">Hubungi Kami</span>
+            <h2 class="section-title">Sampaikan <span>Pesan</span> Anda</h2>
+            <div class="section-decoration">
+                <div class="decoration-line"></div>
+                <i class="fas fa-envelope"></i>
+                <div class="decoration-line"></div>
+            </div>
+            <p class="section-desc">Kami senang mendengar dari Anda - baik itu testimoni, saran, atau kritik membangun</p>
+        </div>
+
+        <div class="contact-form-grid">
+            <div class="form-container">
+                <div class="form-tabs">
+                    <button type="button" class="form-tab active" id="testimoniTab" data-tab="testimoni">
+                        <i class="fas fa-comment-dots"></i> Testimoni
+                    </button>
+                </div>
+
+<!-- Di bagian contact form section, ganti form testimoni dengan ini -->
+<form id="testimoniForm" class="contact-form active" method="POST">
+    <div class="form-header">
+        <h3><i class="fas fa-pen-alt"></i> Bagikan Pengalaman Anda</h3>
+        <p>Ceritakan pengalaman ibadah Anda bersama Al-Rahmah Travel</p>
+    </div>
+
+    <div class="form-group">
+        <label for="nama_lengkap">Nama Lengkap</label>
+        <div class="input-with-icon">
+            <i class="fas fa-user"></i>
+            <input type="text" id="nama_lengkap" name="nama_lengkap" 
+                   placeholder="Masukkan nama lengkap Anda" required>
+        </div>
+        <div class="error-message" id="namaError"></div>
+    </div>
+
+    <div class="form-group">
+        <label for="asal_kota">Asal Kota</label>
+        <div class="input-with-icon">
+            <i class="fas fa-map-marker-alt"></i>
+            <input type="text" id="asal_kota" name="asal_kota" 
+                   placeholder="Kota asal Anda">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Rating Pengalaman</label>
+        <div class="rating-container">
+            <div class="rating-stars">
+                <i class="fas fa-star" data-value="1"></i>
+                <i class="fas fa-star" data-value="2"></i>
+                <i class="fas fa-star" data-value="3"></i>
+                <i class="fas fa-star" data-value="4"></i>
+                <i class="fas fa-star" data-value="5"></i>
+            </div>
+            <input type="hidden" id="ratingValue" name="rating" value="5">
+            <span class="rating-text">Pilih rating</span>
+        </div>
+        <div class="error-message" id="ratingError"></div>
+    </div>
+
+    <div class="form-group">
+        <label for="pesan">Testimoni Anda</label>
+        <div class="textarea-with-icon">
+            <i class="fas fa-comment"></i>
+            <textarea id="pesan" name="pesan" 
+                      placeholder="Ceritakan pengalaman Anda secara detail..." required></textarea>
+        </div>
+        <div class="error-message" id="pesanError"></div>
+    </div>
+
+    <button type="submit" class="submit-btn">
+        <i class="fas fa-paper-plane"></i> Kirim Testimoni
+    </button>
+</form>
+            </div>
+
+            <div class="maps-container">
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3955.223715412312!2d112.54905397501496!3d-7.53531749248278!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7879f3aef4f8a5%3A0x3d3e6b8f3a1a3a1a!2sJl.%20Raya%20Trawas%20-%20Mojosari%20No.Km.5%2C%20Joho%2C%20Mojorejo%2C%20Kec.%20Pungging%2C%20Kabupaten%20Mojokerto%2C%20Jawa%20Timur%2061384%2C%20Indonesia!5e0!3m2!1sen!2sus!4v1620000000000!5m2!1sen!2sus"
+                    width="100%"
+                    height="100%"
+                    style="border:0;"
+                    allowfullscreen=""
+                    loading="lazy"
+                    title="Lokasi Al-Rahmah Travel">
+                </iframe>
+                <div class="map-overlay">
+                    <a href="https://maps.google.com/maps?q=Jl.+Raya+Trawas+-+Mojosari+No.Km.5,+Joho,+Mojorejo,+Kec.+Pungging,+Kabupaten+Mojokerto,+Jawa+Timur+61384,+Indonesia" target="_blank" class="map-link">
+                        <i class="fas fa-map-marker-alt"></i> Buka di Google Maps
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<script>
+// Smooth scroll untuk single page
+document.addEventListener('DOMContentLoaded', function() {
+    // Tangani klik menu navigasi
+    document.querySelectorAll('.nav-menu a').forEach(menuLink => {
+        // Hanya tambahkan event listener jika link bukan dropdown dan bukan login
+        if (!menuLink.closest('.dropdown') && !menuLink.getAttribute('href').startsWith('/')) {
+            menuLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                scrollToSection(targetId);
+
+                // Tutup mobile menu jika terbuka
+                const navbarMenu = document.querySelector('.nav-menu');
+                navbarMenu.classList.remove('active');
+                document.querySelector('.hamburger').classList.remove('active');
+            });
+        }
+    });
+
+    // Fungsi scroll ke section
+    function scrollToSection(targetId) {
+        const targetElement = document.querySelector(targetId);
+        if(targetElement) {
+            const navbarHeight = document.querySelector('.navbar').offsetHeight;
+            const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - navbarHeight;
+
+            window.scrollTo({
+                top: targetPosition,
+                behavior: 'smooth'
+            });
+
+            // Update URL tanpa reload
+            history.pushState(null, null, targetId);
+        }
+    }
+
+    // Highlight menu aktif saat scroll
+    window.addEventListener('scroll', function() {
+        const scrollPosition = window.scrollY;
+        const navbarHeight = document.querySelector('.navbar').offsetHeight;
+
+        document.querySelectorAll('section').forEach(section => {
+            const sectionTop = section.offsetTop - navbarHeight - 100;
+            const sectionBottom = sectionTop + section.offsetHeight;
+
+            if(scrollPosition >= sectionTop && scrollPosition < sectionBottom) {
+                const id = section.getAttribute('id');
+                document.querySelectorAll('.nav-menu a').forEach(link => {
+                    link.classList.remove('active');
+                    if(link.getAttribute('href') === `#${id}`) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+        });
+    });
+
+
+    // Fungsi untuk scroll ke bagian Tentang Kami
+    window.scrollToAbout = function() { // Gunakan `window.scrollToAbout` agar bisa dipanggil dari `onclick`
+        const tentangKamiSection = document.getElementById('tentang-kami');
+        if (tentangKamiSection) {
+            const navbarHeight = document.querySelector('.navbar').offsetHeight;
+            const targetPosition = tentangKamiSection.getBoundingClientRect().top + window.pageYOffset - navbarHeight;
+
+            window.scrollTo({
+                top: targetPosition,
+                behavior: 'smooth'
+            });
+        }
+    };
+
+
+
+    const stars = document.querySelectorAll('.rating-stars i');
+    const ratingInput = document.getElementById('ratingValue');
+    const ratingText = document.querySelector('.rating-text');
+    
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const value = parseInt(this.dataset.value);
+            ratingInput.value = value;
+            
+            stars.forEach((s, index) => {
+                if (index < value) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+            
+            const ratings = ["Pilih rating", "Buruk", "Cukup", "Baik", "Sangat Baik", "Luar Biasa"];
+            ratingText.textContent = ratings[value];
+        });
+    });
+
+    // Form submission
+// Form submission
+const testimoniForm = document.getElementById('testimoniForm');
+if (testimoniForm) {
+    testimoniForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        // Validasi sebelum kirim
+        const nama = this.nama_lengkap.value.trim();
+        const pesan = this.pesan.value.trim();
+        const rating = parseInt(this.rating.value);
+        
+        if (!nama || nama.length < 3) {
+            Swal.fire({
+                title: 'Perhatian!',
+                text: 'Nama lengkap minimal 3 karakter',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+        
+        if (!pesan || pesan.length < 10) {
+            Swal.fire({
+                title: 'Perhatian!',
+                text: 'Isi testimoni minimal 10 karakter',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+        
+        if (!rating || rating < 1 || rating > 5) {
+            Swal.fire({
+                title: 'Perhatian!',
+                text: 'Silakan beri rating 1-5 bintang',
+                icon: 'warning',
+                confirmButtonText: 'OK'
+            });
+            return;
+        }
+
+        const formData = {
+            nama_lengkap: nama,
+            asal_kota: this.asal_kota.value.trim(),
+            rating: rating,
+            pesan: pesan
+        };
+
+        try {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+
+            const response = await fetch('/submit-testimoni', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Gagal mengirim testimoni');
+            }
+
+            // Tampilkan notifikasi sukses
+            await Swal.fire({
+                title: 'Terima Kasih!',
+                html: `
+                    <div style="text-align:center;">
+                        <i class="fas fa-check-circle" style="font-size:60px;color:#4CAF50;"></i>
+                        <p style="margin-top:20px;">Testimoni Anda berhasil dikirim!</p>
+                        <p style="font-size:14px;color:#666;">Testimoni akan ditampilkan setelah diverifikasi oleh admin.</p>
+                    </div>
+                `,
+                showConfirmButton: true,
+                confirmButtonText: 'OK',
+                timer: 5000,
+                timerProgressBar: true
+            });
+
+            // Reset form
+            this.reset();
+            stars.forEach(star => star.classList.remove('active'));
+            ratingInput.value = '5';
+            ratingText.textContent = 'Pilih rating';
+            
+            // Refresh testimoni yang ditampilkan
+            fetchTestimonials();
+
+        } catch (error) {
+            console.error('Submission error:', error);
+            Swal.fire({
+                title: 'Gagal!',
+                text: error.message || 'Terjadi kesalahan saat mengirim testimoni',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        } finally {
+            const submitBtn = testimoniForm.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Kirim Testimoni';
+            }
+        }
+    });
+}
+
+});
+
+
+</script>
+
+<%- include('../partials-2/footer') %>
+
+</body>
+</html>

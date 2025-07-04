@@ -1,0 +1,41 @@
+
+.activity-card {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 15px;
+  border-radius: 30px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+.profile-container {
+  position: relative;
+}
+.profile-pic {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: #ccc;
+  border: 3px solid gold;
+}
+.details {
+  flex: 1;
+}
+.name {
+  font-size: 16px;
+  font-weight: bold;
+}
+.role {
+  font-size: 14px;
+  color: gray;
+}
+.status {
+  font-size: 14px;
+  font-weight: bold;
+  color: green;
+}
+.offline {
+  color: red;
+}

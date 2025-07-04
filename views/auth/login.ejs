@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al Rahmah Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f8ff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 20px rgba(0, 100, 200, 0.1);
+            width: 100%;
+            position: relative;
+            border: 1px solid #e0e9ff;
+        }
+
+        .user-icon {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            background: #4a6cf7;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            border: 3px solid white;
+            box-shadow: 0 4px 10px rgba(74, 108, 247, 0.3);
+        }
+
+        .user-icon i {
+            color: white;
+            font-size: 20px;
+        }
+
+        .login-title {
+            color: #2d3748;
+            font-size: 22px;
+            font-weight: 600;
+            text-align: center;
+            margin: 15px 0 25px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4a6cf7;
+            font-size: 16px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background-color: #f8fafc;
+        }
+
+        .input-group input:focus {
+            border-color: #4a6cf7;
+            outline: none;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 13px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            color: #4a5568;
+        }
+
+        .remember-me input {
+            margin-right: 8px;
+            accent-color: #4a6cf7;
+        }
+
+        .forgot-password a {
+            color: #4a6cf7;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 12px;
+            background: #4a6cf7;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(74, 108, 247, 0.2);
+        }
+
+        .login-button:hover {
+            background: #3a5bd9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(74, 108, 247, 0.3);
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #718096;
+            font-weight: 400;
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            border: 1px solid transparent;
+        }
+        
+        .alert-success {
+            background-color: #f0fff4;
+            color: #2f855a;
+            border-color: #c6f6d5;
+        }
+        
+        .alert-danger {
+            background-color: #fff5f5;
+            color: #c53030;
+            border-color: #fed7d7;
+        }
+        
+        .alert-warning {
+            background-color: #fffaf0;
+            color: #c05621;
+            border-color: #feebc8;
+        }
+
+        /* Elegant Modal Style */
+        .swal2-popup {
+            border-radius: 16px !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            width: 380px !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+        }
+        
+        .swal2-header {
+            background: #4a6cf7;
+            padding: 20px;
+            color: white !important;
+            margin-bottom: 0 !important;
+        }
+        
+        .swal2-title {
+            font-size: 20px !important;
+            color: white !important;
+            font-weight: 600 !important;
+            margin-bottom: 0 !important;
+        }
+        
+        .swal2-icon {
+            display: none !important;
+        }
+        
+        .swal2-content {
+            padding: 25px !important;
+            font-size: 15px !important;
+            color: #4a5568 !important;
+            line-height: 1.6 !important;
+        }
+        
+        .swal2-actions {
+            padding: 0 25px 25px !important;
+            margin-top: 0 !important;
+        }
+        
+        .swal2-confirm {
+            background: linear-gradient(135deg, #4a6cf7, #6a5acd) !important;
+            border: none !important;
+            border-radius: 8px !important;
+            padding: 10px 24px !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            box-shadow: 0 4px 12px rgba(74, 108, 247, 0.25) !important;
+            transition: all 0.3s !important;
+        }
+        
+        .swal2-confirm:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(74, 108, 247, 0.35) !important;
+        }
+        
+        .swal2-cancel {
+            background: #2d3748 !important;  /* Warna dark elegan */
+            color: white !important;         /* Teks putih */
+            border: none !important;
+            border-radius: 8px !important;
+            padding: 10px 24px !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            margin-right: 10px !important;
+            transition: all 0.3s !important;
+        }
+
+        .swal2-cancel:hover {
+            background: #1a202c !important;  /* Warna lebih gelap saat hover */
+            color: white !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        .request-box {
+            background: #f8fafc;
+            border-left: 4px solid #4a6cf7;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        
+        .request-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        
+        .request-detail {
+            color: #4a5568;
+            font-family: 'Courier New', monospace;
+            background: #edf2f7;
+            padding: 8px 12px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .whatsapp-icon {
+            color: #25D366;
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-wrapper">
+        <div class="login-container">
+            <div class="user-icon">
+                <i class="fas fa-user"></i>
+            </div>
+
+            <h2 class="login-title">Silahkan Login</h2>
+  
+            <!-- ALERT SIMPLE -->
+<% if (error && error.length > 0) { %>
+  <div class="alert alert-danger">
+    <i class="fas fa-exclamation-circle"></i>
+    <%= error[0] %>
+  </div>
+<% } %>
+<form action="/login" method="POST">
+    <div class="input-group">
+        <i class="fas fa-envelope"></i>
+        <input name="username" id="username" type="text" placeholder="Username" required autocomplete="off">
+    </div>
+
+    <div class="input-group">
+        <i class="fas fa-lock"></i>
+        <input name="password" id="password" type="password" placeholder="Password" required autocomplete="off">
+    </div>
+
+    <button type="submit" class="login-button">LOGIN</button>
+</form>
+
+        </div>
+        
+        <div class="footer-text">
+            @alrahmahhajiumroh
+        </div>
+    </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</body>
+</html>

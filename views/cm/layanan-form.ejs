@@ -1,0 +1,220 @@
+<body>
+  <div id="app">
+    <div class="main-wrapper main-wrapper-1">
+      <%- include('../partials/navbar') %>
+      <%- include('../partials/sidebar_cm.ejs') %>
+
+      <div class="main-content">
+        <section class="section">
+          <div class="section-header">
+            <h1><%= formType === 'add' ? 'Tambah' : 'Edit' %> Paket Layanan Khusus</h1>
+            <div class="section-header-breadcrumb">
+              <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
+              <div class="breadcrumb-item"><a href="/paket/layanan">Paket Layanan</a></div>
+              <div class="breadcrumb-item"><%= formType === 'add' ? 'Tambah' : 'Edit' %> Layanan</div>
+            </div>
+          </div>
+
+          <div class="section-body">
+            <div class="row">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header">
+                    <h4>Form Layanan Khusus</h4>
+                  </div>
+                  <div class="card-body">
+                    <% if (messages.error) { %>
+                      <div class="alert alert-danger alert-dismissible show fade">
+                        <div class="alert-body">
+                          <button class="close" data-dismiss="alert">
+                            <span>&times;</span>
+                          </button>
+                          <%= messages.error %>
+                        </div>
+                      </div>
+                    <% } %>
+                    <% if (messages.success) { %>
+                      <div class="alert alert-success alert-dismissible show fade">
+                        <div class="alert-body">
+                          <button class="close" data-dismiss="alert">
+                            <span>&times;</span>
+                          </button>
+                          <%= messages.success %>
+                        </div>
+                      </div>
+                    <% } %>
+
+                  <form action="/paket/layanan/<%= formType === 'add' ? 'add' : 'edit/' + layanan.id_layanan %>?tab=special" 
+                        method="POST" enctype="multipart/form-data">
+                      
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Jenis Layanan*</label>
+                        <div class="col-sm-12 col-md-7">
+                          <select class="form-control" name="jenis" required>
+                            <option value="">Pilih Jenis Layanan</option>
+                            <option value="badal_haji" <%= layanan && layanan.jenis === 'badal_haji' ? 'selected' : '' %>>Badal Haji</option>
+                            <option value="badal_umroh" <%= layanan && layanan.jenis === 'badal_umroh' ? 'selected' : '' %>>Badal Umroh</option>
+                          </select>
+                          <small class="form-text text-muted">Pilih jenis layanan khusus</small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Harga*</label>
+                        <div class="col-sm-12 col-md-7">
+                          <div class="input-group">
+                            <div class="input-group-prepend">
+                              <span class="input-group-text">Rp</span>
+                            </div>
+                            <input type="number" class="form-control" name="harga" 
+                                   value="<%= layanan ? layanan.harga : '' %>" 
+                                   min="0" step="1000" required>
+                          </div>
+                          <small class="form-text text-muted">Masukkan harga layanan</small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Deskripsi*</label>
+                        <div class="col-sm-12 col-md-7">
+                          <textarea class="form-control" name="deskripsi" rows="5" required
+                                    placeholder="Masukkan deskripsi lengkap layanan..."><%= layanan ? layanan.deskripsi : '' %></textarea>
+                          <small class="form-text text-muted">Minimal 10 karakter</small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Jumlah Minimal Jamaah*</label>
+                        <div class="col-sm-12 col-md-7">
+                          <input type="number" class="form-control" name="jumlah_jamaah_minimal" 
+                                 value="<%= layanan ? layanan.jumlah_jamaah_minimal : 1 %>" 
+                                 min="1" required>
+                          <small class="form-text text-muted">Jumlah minimal jamaah untuk layanan ini</small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Gambar Banner*</label>
+                        <div class="col-sm-12 col-md-7">
+                          <% if (formType === 'edit' && layanan.gambar_banner) { %>
+                            <div class="mb-3">
+                              <img src="<%= layanan.gambar_banner %>" class="img-thumbnail" style="max-height: 150px;">
+                              <small class="text-muted d-block">Gambar saat ini</small>
+                            </div>
+                          <% } %>
+                          <div class="custom-file">
+                            <input type="file" class="custom-file-input" name="gambar_banner" id="customFile" 
+                                   <%= formType === 'add' ? 'required' : '' %>>
+                            <label class="custom-file-label" for="customFile">Pilih Gambar</label>
+                          </div>
+                          <small class="form-text text-muted">
+                            Ukuran maksimal 5MB. Format: JPG, PNG, JPEG
+                            <% if (formType === 'edit') { %>
+                              <br>Biarkan kosong jika tidak ingin mengubah gambar
+                            <% } %>
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Link WhatsApp</label>
+                        <div class="col-sm-12 col-md-7">
+                          <input type="url" class="form-control" name="link_wa" 
+                                value="<%= layanan ? layanan.link_wa : '' %>" 
+                                placeholder="https://wa.me/6281234567890" required>
+                          <small class="form-text text-muted">
+                            Link untuk redirect ke WhatsApp saat pengguna klik tombol konsultasi
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3"></label>
+                        <div class="col-sm-12 col-md-7">
+                          <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> <%= formType === 'add' ? 'Simpan' : 'Update' %>
+                          </button>
+                          <a href="/paket?tab=special" class="btn btn-secondary ml-2">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                          </a>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <%- include('../partials/footer') %>
+    </div>
+  </div>
+
+  <!-- General JS Scripts -->
+  <script src="/assets/js/jquery.min.js"></script>
+  <script src="/assets/js/popper.min.js"></script>
+  <script src="/assets/js/bootstrap.min.js"></script>
+  <script src="/assets/js/jquery.nicescroll.min.js"></script>
+  <script src="/assets/js/moment.min.js"></script>
+  <script src="/assets/js/stisla.js"></script>
+
+  <!-- Template JS File -->
+  <script src="/assets/js/scripts.js"></script>
+  <script src="/assets/js/custom.js"></script>
+
+  <!-- Bootstrap File Input -->
+  <script src="https://cdn.jsdelivr.net/npm/bs-custom-file-input/dist/bs-custom-file-input.min.js"></script>
+  <script>
+    $(document).ready(function () {
+      bsCustomFileInput.init();
+      
+      // Validasi form sebelum submit
+      $('form').submit(function(e) {
+        let isValid = true;
+        
+        // Validasi jenis layanan
+        if ($('select[name="jenis"]').val() === '') {
+          alert('Pilih jenis layanan');
+          isValid = false;
+        }
+        
+        // Validasi harga
+        if ($('input[name="harga"]').val() <= 0) {
+          alert('Harga harus lebih dari 0');
+          isValid = false;
+        }
+        
+        // Validasi deskripsi
+        if ($('textarea[name="deskripsi"]').val().length < 10) {
+          alert('Deskripsi minimal 10 karakter');
+          isValid = false;
+        }
+        
+        // Validasi jumlah minimal
+        if ($('input[name="jumlah_jamaah_minimal"]').val() < 1) {
+          alert('Jumlah minimal jamaah harus lebih dari 0');
+          isValid = false;
+        }
+        
+        // Validasi file upload untuk form add
+        if ($('#customFile').prop('required') && $('#customFile').val() === '') {
+          alert('Gambar banner wajib diupload');
+          isValid = false;
+        }
+
+          const waLink = $('input[name="link_wa"]').val();
+          if (!waLink || !waLink.match(/^https?:\/\/(wa\.me|chat\.whatsapp\.com|api\.whatsapp\.com)\/.+/i)) {
+            alert('Link WhatsApp harus berupa link wa.me, chat.whatsapp.com atau api.whatsapp.com');
+            isValid = false;
+          }
+        
+        if (!isValid) {
+          e.preventDefault();
+          return false;
+        }
+      });
+    });
+  </script>
+</body>

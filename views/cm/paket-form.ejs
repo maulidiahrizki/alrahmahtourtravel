@@ -1,0 +1,314 @@
+<body>
+  <div id="app">
+    <div class="main-wrapper main-wrapper-1">
+      <%- include('../partials/navbar') %>
+      <%- include('../partials/sidebar_cm.ejs') %>
+
+      <div class="main-content">
+        <section class="section">
+          <div class="section-header">
+            <h1><%= formType === 'add' ? 'Tambah' : 'Edit' %> Paket Umroh</h1>
+            <div class="section-header-breadcrumb">
+              <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
+              <div class="breadcrumb-item"><a href="/paket">Paket Umroh</a></div>
+              <div class="breadcrumb-item"><%= formType === 'add' ? 'Tambah' : 'Edit' %> Paket</div>
+            </div>
+          </div>
+
+          <div class="section-body">
+            <div class="row">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header">
+                    <h4>Form Paket</h4>
+                  </div>
+                  <div class="card-body">
+                    <% if (messages.error) { %>
+                      <div class="alert alert-danger alert-dismissible show fade">
+                        <div class="alert-body">
+                          <button class="close" data-dismiss="alert">
+                            <span>&times;</span>
+                          </button>
+                          <%= messages.error %>
+                        </div>
+                      </div>
+                    <% } %>
+
+<!-- Pastikan form action include tab -->
+<form action="<%= formType === 'add' ? '/paket/add' : '/paket/edit/' + paket.id_paket %>?tab=<%= activeTab || 'regular' %>"
+      method="POST"
+      enctype="multipart/form-data">
+<input type="hidden" name="tab" value="<%= activeTab || 'regular' %>">
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Gambar Banner</label>
+                        <div class="col-sm-12 col-md-7">
+                          <div id="image-preview" class="image-preview" 
+                            style="<%= (formType === 'edit' && paket.gambar_banner) ? 'background-image: url(' + paket.gambar_banner + ');' : '' %>">
+                            <label for="image-upload" id="image-label">
+                              <%= (formType === 'edit' && paket.gambar_banner) ? 'Ganti Gambar' : 'Pilih Gambar' %>
+                            </label>
+                            <input type="file" name="gambar_banner" id="image-upload" accept="image/*" <%= formType === 'add' ? 'required' : '' %>>
+                          </div>
+
+                          <% if (formType === 'edit' && paket.gambar_banner) { %>
+                            <small class="text-muted d-block mt-2">Gambar saat ini:</small>
+                            <img src="<%= paket.gambar_banner %>" style="max-height: 100px; border: 1px solid #ddd;" class="mt-1">
+                          <% } %>
+                          <small class="form-text text-muted">
+                            Ukuran maksimal 5MB. Format: JPG, PNG, JPEG
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Nama Paket</label>
+                        <div class="col-sm-12 col-md-7">
+                          <input type="text" class="form-control" name="nama_paket" 
+                            value="<%= formType === 'edit' ? paket.nama_paket : '' %>" 
+                            placeholder="Contoh : Paket Umroh Reguler 12 Hari - MARET 2025" required>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Tanggal Berangkat</label>
+                        <div class="col-sm-12 col-md-7">
+                          <input type="date" class="form-control" name="tanggal_berangkat" 
+                            value="<%= formType === 'edit' ? new Date(paket.tanggal_berangkat).toISOString().split('T')[0] : '' %>" required>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Hotel Madinah</label>
+                        <div class="col-sm-12 col-md-7">
+                          <div class="row">
+                            <div class="col-md-8">
+                              <input type="text" class="form-control" name="hotel_madinah" 
+                                value="<%= formType === 'edit' ? paket.hotel_madinah : '' %>" 
+                                placeholder="Contoh : Hotel Pullman ZamZam " required>
+                            </div>
+                            <div class="col-md-4">
+                              <select class="form-control" name="bintang_madinah" required>
+                                <option value="">Pilih Bintang</option>
+                                <option value="5" <%= formType === 'edit' && paket.bintang_madinah === 5 ? 'selected' : '' %>>5 ★</option>
+                                <option value="4" <%= formType === 'edit' && paket.bintang_madinah === 4 ? 'selected' : '' %>>4 ★</option>
+                                <option value="3" <%= formType === 'edit' && paket.bintang_madinah === 3 ? 'selected' : '' %>>3 ★</option>
+                                <option value="2" <%= formType === 'edit' && paket.bintang_madinah === 2 ? 'selected' : '' %>>2 ★</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Hotel Mekah</label>
+                        <div class="col-sm-12 col-md-7">
+                          <div class="row">
+                            <div class="col-md-8">
+                              <input type="text" class="form-control" name="hotel_mekah" 
+                                value="<%= formType === 'edit' ? paket.hotel_mekah : '' %>" 
+                                placeholder="Contoh : Hotel Swissotel Golden" required>
+                            </div>
+                            <div class="col-md-4">
+                              <select class="form-control" name="bintang_mekah" required>
+                                <option value="">Pilih Bintang</option>
+                                <option value="5" <%= formType === 'edit' && paket.bintang_mekah === 5 ? 'selected' : '' %>>5 ★</option>
+                                <option value="4" <%= formType === 'edit' && paket.bintang_mekah === 4 ? 'selected' : '' %>>4 ★</option>
+                                <option value="3" <%= formType === 'edit' && paket.bintang_mekah === 3 ? 'selected' : '' %>>3 ★</option>
+                                <option value="2" <%= formType === 'edit' && paket.bintang_mekah === 2 ? 'selected' : '' %>>2 ★</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Kuota & Harga</label>
+                        <div class="col-sm-12 col-md-7">
+                          <div class="row">
+                            <div class="col-md-4">
+                              <div class="input-group">
+                                <input type="number" class="form-control" name="sisa_seat" 
+                                  value="<%= formType === 'edit' ? paket.sisa_seat : '' %>" placeholder="Sisa Seat" required>
+                                <div class="input-group-prepend">
+                                  <div class="input-group-text">Seat</div>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="col-md-4">
+                              <div class="input-group">
+                                <div class="input-group-prepend">
+                                  <div class="input-group-text">Rp</div>
+                                </div>
+                                <input type="number" class="form-control" name="harga_asli" 
+                                  value="<%= formType === 'edit' ? paket.harga_asli : '' %>" placeholder="Harga Asli" required>
+                              </div>
+                            </div>
+                            <div class="col-md-4">
+                              <div class="input-group">
+                                <div class="input-group-prepend">
+                                  <div class="input-group-text">Rp</div>
+                                </div>
+                                <input type="number" class="form-control" name="harga_promo" 
+                                  value="<%= formType === 'edit' ? paket.harga_promo : '' %>" placeholder="Harga Promo">
+                              </div>
+                                <!-- Tambahkan ini untuk menampilkan pesan error -->
+                                <small id="hargaPromoError" class="text-danger" style="display: none;"></small>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Itinerary</label>
+                        <div class="col-sm-12 col-md-7">
+                          <div class="alert alert-info">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            Itinerary perjalanan akan diberikan mendekati tanggal keberangkatan karena dapat berubah sewaktu-waktu.
+                          </div>
+                          <!-- Kita tetap simpan hidden field dengan template default -->
+                          <textarea name="itinerary" style="display:none;">{"Informasi": "Itinerary akan diupdate mendekati tanggal keberangkatan"}</textarea>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Fasilitas</label>
+                        <div class="col-sm-12 col-md-7">
+                          <textarea class="form-control" name="fasilitas" 
+                            placeholder="Masukkan fasilitas, dipisahkan dengan koma" required><%= formType === 'edit' ? paket.fasilitas : '' %></textarea>
+                          <small class="form-text text-muted">
+                            Contoh: Tiket pesawat kelas ekonomi, Akomodasi hotel, Makan 3x sehari
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Non-Fasilitas</label>
+                        <div class="col-sm-12 col-md-7">
+                          <textarea class="form-control" name="non_fasilitas" 
+                            placeholder="Masukkan yang tidak termasuk, dipisahkan dengan koma" required><%= formType === 'edit' ? paket.non_fasilitas : '' %></textarea>
+                          <small class="form-text text-muted">
+                            Contoh: Visa, Asuransi perjalanan, Transport lokal
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3"></label>
+                        <div class="col-sm-12 col-md-7">
+                          <button type="submit" class="btn btn-primary">
+                            <%= formType === 'add' ? 'Simpan Paket' : 'Update Paket' %>
+                          </button>
+                        <a href="/paket?tab=<%= typeof activeTab !== 'undefined' ? activeTab : 'regular' %>" class="btn btn-secondary ml-2">
+                          <i class="fas fa-arrow-left"></i> Kembali
+                        </a>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <%- include('../partials/footer') %>
+    </div>
+  </div>
+
+  <script>
+    // Image Preview
+    $(".image-preview").css({
+      "background-image": "none",
+      "background-size": "cover",
+      "background-position": "center center"
+    });
+
+    $('#image-upload').change(function(){
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        $('.image-preview').css('background-image', 'url(' + e.target.result + ')');
+        $('#image-label').hide();
+      }
+      reader.readAsDataURL(this.files[0]);
+    });
+
+    // Itinerary Management
+    $('#add-itinerary').click(function() {
+      const newItem = `
+        <div class="row mb-2 itinerary-item">
+          <div class="col-md-3">
+            <input type="text" class="form-control day-input" placeholder="Hari" required>
+          </div>
+          <div class="col-md-8">
+            <input type="text" class="form-control activity-input" placeholder="Aktivitas" required>
+          </div>
+          <div class="col-md-1">
+            <button type="button" class="btn btn-danger btn-block remove-itinerary">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+      `;
+      $('#itinerary-container').append(newItem);
+    });
+
+    $(document).on('click', '.remove-itinerary', function() {
+      $(this).closest('.itinerary-item').remove();
+    });
+
+    // Form Submission - Convert itinerary to JSON
+    $('form').submit(function(e) {
+      const itineraryObj = {};
+      $('.itinerary-item').each(function() {
+        const day = $(this).find('.day-input').val();
+        const activity = $(this).find('.activity-input').val();
+        if (day && activity) {
+          itineraryObj[day] = activity;
+        }
+      });
+      $('#itinerary-json').val(JSON.stringify(itineraryObj));
+    });
+
+// Harga Promo Validation
+function validateHarga() {
+  const hargaAsli = parseFloat($('input[name="harga_asli"]').val()) || 0;
+  const hargaPromo = parseFloat($('input[name="harga_promo"]').val()) || 0;
+  const errorElement = $('#hargaPromoError');
+
+  if (hargaPromo > hargaAsli) {
+    errorElement.text('Harga promo tidak boleh lebih besar dari harga asli!').show();
+    $('input[name="harga_promo"]').addClass('is-invalid');
+    return false;
+  } else {
+    errorElement.hide();
+    $('input[name="harga_promo"]').removeClass('is-invalid');
+    return true;
+  }
+}
+
+// Validasi saat submit
+$('form').submit(function(e) {
+  if (!validateHarga()) {
+    e.preventDefault();
+    Swal.fire('Error', 'Harga promo tidak valid!', 'error');
+  }
+});
+
+// Real-time validation
+$('input[name="harga_asli"], input[name="harga_promo"]').on('input', validateHarga);
+  </script>
+
+
+<style>
+.is-invalid {
+  border-color: #dc3545 !important;
+}
+
+#hargaPromoError {
+  font-size: 0.8rem;
+  color: #dc3545;
+  display: none;
+}
+</style>
+</body>

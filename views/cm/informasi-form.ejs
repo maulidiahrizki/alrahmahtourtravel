@@ -1,0 +1,164 @@
+<body>
+  <div id="app">
+    <div class="main-wrapper main-wrapper-1">
+      <%- include('../partials/navbar') %>
+      <%- include('../partials/sidebar_cm.ejs') %>
+
+      <div class="main-content">
+        <section class="section">
+          <div class="section-header">
+            <h1><%= formType === 'add' ? 'Tambah' : 'Edit' %> Paket Informasi</h1>
+            <div class="section-header-breadcrumb">
+              <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
+              <div class="breadcrumb-item"><a href="/paket?tab=informasi">Paket Informasi</a></div>
+              <div class="breadcrumb-item"><%= formType === 'add' ? 'Tambah' : 'Edit' %> Paket</div>
+            </div>
+          </div>
+
+          <div class="section-body">
+            <div class="row">
+              <div class="col-12">
+                <div class="card">
+                  <div class="card-header">
+                    <h4>Form Paket Informasi</h4>
+                  </div>
+                  <div class="card-body">
+                    <% if (messages.error) { %>
+                      <div class="alert alert-danger alert-dismissible show fade">
+                        <div class="alert-body">
+                          <button class="close" data-dismiss="alert">
+                            <span>&times;</span>
+                          </button>
+                          <%= messages.error %>
+                        </div>
+                      </div>
+                    <% } %>
+
+                    <form action="<%= formType === 'add' ? '/paket/informasi/add?tab=informasi' : '/paket/informasi/edit/' + paket.id_informasi + '?tab=informasi' %>" 
+                         method="POST" enctype="multipart/form-data">
+                      
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Gambar Banner</label>
+                        <div class="col-sm-12 col-md-7">
+                          <div id="image-preview" class="image-preview" 
+                            style="<%= (formType === 'edit' && paket.gambar_banner) ? 'background-image: url(' + paket.gambar_banner + ');' : '' %>">
+                            <label for="image-upload" id="image-label">
+                              <%= (formType === 'edit' && paket.gambar_banner) ? 'Ganti Gambar' : 'Pilih Gambar' %>
+                            </label>
+                            <input type="file" name="gambar_banner" id="image-upload" accept="image/*" <%= formType === 'add' ? 'required' : '' %>>
+                          </div>
+
+                          <% if (formType === 'edit' && paket.gambar_banner) { %>
+                            <small class="text-muted d-block mt-2">Gambar saat ini:</small>
+                            <img src="<%= paket.gambar_banner %>" style="max-height: 100px; border: 1px solid #ddd;" class="mt-1">
+                          <% } %>
+                          <small class="form-text text-muted">
+                            Ukuran maksimal 5MB. Format: JPG, PNG, JPEG
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Judul Program</label>
+                        <div class="col-sm-12 col-md-7">
+                          <input type="text" class="form-control" name="judul_program" 
+                            value="<%= formType === 'edit' ? paket.judul_program : '' %>" 
+                            placeholder="Contoh: UMROH 16 HARI 2025" required>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Deskripsi</label>
+                        <div class="col-sm-12 col-md-7">
+                          <textarea class="form-control" name="deskripsi" rows="5" required
+                            placeholder="Masukkan deskripsi lengkap program..."><%= formType === 'edit' ? paket.deskripsi : '' %></textarea>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Fasilitas</label>
+                        <div class="col-sm-12 col-md-7">
+                          <textarea class="form-control" name="fasilitas" 
+                            placeholder="Masukkan fasilitas, dipisahkan dengan koma" required><%= formType === 'edit' ? paket.fasilitas : '' %></textarea>
+                          <small class="form-text text-muted">
+                            Contoh: Tiket pesawat kelas ekonomi, Akomodasi hotel, Makan 3x sehari
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Non-Fasilitas</label>
+                        <div class="col-sm-12 col-md-7">
+                          <textarea class="form-control" name="non_fasilitas" 
+                            placeholder="Masukkan yang tidak termasuk, dipisahkan dengan koma" required><%= formType === 'edit' ? paket.non_fasilitas : '' %></textarea>
+                          <small class="form-text text-muted">
+                            Contoh: Visa, Asuransi perjalanan, Transport lokal
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Link WhatsApp</label>
+                        <div class="col-sm-12 col-md-7">
+                          <input type="url" class="form-control" name="link_wa" 
+                            value="<%= formType === 'edit' ? paket.link_wa : '' %>" 
+                            placeholder="https://wa.me/6281234567890" required>
+                          <small class="form-text text-muted">
+                            Link untuk redirect ke WhatsApp saat pengguna klik tombol konsultasi
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row mb-4">
+                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3"></label>
+                        <div class="col-sm-12 col-md-7">
+                          <button type="submit" class="btn btn-primary">
+                            <%= formType === 'add' ? 'Simpan Paket' : 'Update Paket' %>
+                          </button>
+                          <a href="/paket?tab=informasi" class="btn btn-secondary ml-2">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                          </a>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <%- include('../partials/footer') %>
+    </div>
+  </div>
+
+  <script>
+    // Image Preview
+    $(".image-preview").css({
+      "background-image": "none",
+      "background-size": "cover",
+      "background-position": "center center"
+    });
+
+    $('#image-upload').change(function(){
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        $('.image-preview').css('background-image', 'url(' + e.target.result + ')');
+        $('#image-label').hide();
+      }
+      reader.readAsDataURL(this.files[0]);
+    });
+
+    // Validasi form
+    $('form').submit(function() {
+      // Validasi link WA
+      const waLink = $('input[name="link_wa"]').val();
+      if (!waLink.includes('wa.me') && !waLink.includes('whatsapp.com')) {
+        alert('Link WhatsApp harus berupa link WA (wa.me atau whatsapp.com)');
+        return false;
+      }
+      return true;
+    });
+  </script>
+</body>

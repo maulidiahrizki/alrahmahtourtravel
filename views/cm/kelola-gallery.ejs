@@ -1,0 +1,810 @@
+<body>
+  <div id="app">
+    <div class="main-wrapper main-wrapper-1">
+      <%- include('../partials/navbar') %>
+      <%- include('../partials/sidebar_cm.ejs') %>
+
+      <div class="main-content">
+        <section class="section"> 
+
+          <div class="section-header">
+            <h1>Kelola Gallery</h1>
+            <div class="section-header-breadcrumb">
+              <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
+              <div class="breadcrumb-item">Gallery</div>
+            </div>
+          </div>
+
+        <div class="section-body">
+        <!-- Flash Messages -->
+        <% if (success.length > 0) { %>
+          <div class="alert alert-success alert-dismissible show fade">
+            <div class="alert-body">
+              <button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+              <%= success %>
+            </div>
+          </div>
+        <% } %>
+        
+        <% if (error.length > 0) { %>
+          <div class="alert alert-danger alert-dismissible show fade">
+            <div class="alert-body">
+              <button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+              <%= error %>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- Upload Form -->
+        <div class="card">
+          <div class="card-header">
+            <h4>Upload Gambar Baru</h4>
+          </div>
+          <div class="card-body">
+            <form id="uploadForm" action="/gallery/add" method="POST" enctype="multipart/form-data">
+              <div class="form-group">
+                <label>Pilih Gambar (Drag & Drop atau Klik)</label>
+                <div class="dropzone-uploader" id="dropzone">
+                  <div class="dz-message">
+                    <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                    <p>Seret gambar kesini atau klik untuk memilih</p>
+                    <small>Maksimal 5 gambar sekaligus (JPEG/PNG, max 10MB per gambar)</small>
+                  </div>
+                  <input type="file" name="gambar" id="fileInput" multiple accept="image/*" style="display: none;">
+                </div>
+                <div id="filePreview" class="preview-container mt-3"></div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group col-md-6">
+                  <label>Kategori</label>
+                  <select name="kategori" class="form-control" required id="categorySelect">
+                    <option value="">-- Pilih Kategori --</option>
+                    <% kategoriOptions.forEach(kategori => { %>
+                      <option value="<%= kategori %>">
+                        <%= kategori.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') %>
+                      </option>
+                    <% }); %>
+                  </select>
+                </div>
+                <div class="form-group col-md-6">
+                  <label>Orientasi</label>
+                  <select name="orientasi" class="form-control" required>
+                    <option value="">-- Pilih Orientasi --</option>
+                    <option value="landscape">Landscape</option>
+                    <option value="portrait">Portrait</option>
+                  </select>
+                </div>
+              </div>
+              
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-upload"></i> Upload Semua Gambar
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Gallery Navigation -->
+        <div class="card">
+          <div class="card-header">
+            <h4>Daftar Gallery</h4>
+              <div class="card-header-action d-flex align-items-center" style="gap: 10px;">
+                <!-- Tombol hapus di kiri -->
+                <div class="multi-delete-container mb-0">
+                  <button id="multiDeleteBtn" class="btn btn-danger" disabled>
+                  <i class="fas fa-trash"></i> Hapus yang Dipilih ( <span id="selectedCount">0</span> )
+                  </button>
+                </div>
+
+                <!-- Dropdown di kanan -->
+                <div class="form-group mb-0" style="margin-left: auto;">
+                  <select class="form-control" id="folderFilter">
+                    <option value="all">Semua Kategori</option>
+                    <% kategoriOptions.forEach(kategori => { %>
+                      <option value="<%= kategori %>">
+                        <%= kategori.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') %>
+                      </option>
+                    <% }); %>
+                  </select>
+                </div>
+              </div>
+          </div>
+          <div class="card-body">
+            <% if (gallery.length === 0) { %>
+              <div class="empty-state">
+                <i class="fas fa-images fa-4x"></i>
+                <h2>Belum Ada Gambar</h2>
+                <p>Upload gambar pertama Anda untuk memulai gallery</p>
+              </div>
+            <% } else { %>
+              
+              <!-- Folder Navigation -->
+              <div class="folder-navigation mb-4">
+                <div class="folder-tabs">
+                  <a href="#" class="folder-tab active" data-folder="all">Semua</a>
+                  <% [...new Set(gallery.map(g => g.kategori))].forEach(kategori => { %>
+                    <a href="#" class="folder-tab" data-folder="<%= kategori %>">
+                      <%= kategori.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') %>
+                    </a>
+                  <% }); %>
+                </div>
+              </div>
+              </div>
+              
+              <!-- Gallery Grid -->
+            <div class="gallery-grid">
+              <% gallery.forEach(item => { %>
+                <!-- Pastikan container tombol seperti ini -->
+                <div class="gallery-item" data-category="<%= item.kategori %>">
+                  <div class="gallery-thumbnail">
+                    <!-- Tambahkan checkbox ini -->
+                    <div class="gallery-checkbox">
+                      <input type="checkbox" class="gallery-checkbox-input" value="<%= item.id_gallery %>">
+                    </div>
+                    <img src="<%= item.gambar %>" alt="<%= item.kategori %>" 
+                        onerror="this.onerror=null;this.src='/img/image-not-found.png';">
+                    <div class="gallery-actions">
+                      <a href="<%= item.gambar %>" class="btn btn-icon btn-primary" target="_blank" title="Lihat">
+                        <i class="fas fa-expand"></i>
+                      </a>
+                    </div>
+                  </div>
+                  <div class="gallery-info">
+                    <div class="gallery-meta">
+                      <span class="gallery-date">
+                        <i class="fas fa-<%= item.orientasi === 'landscape' ? 'arrows-alt-h' : 'arrows-alt-v' %>"></i>
+                        <i class="far fa-calendar-alt"></i> 
+                        <%= item.tanggal_upload %>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
+            <% } %>
+          </div>
+        </div>
+        </section>
+      </div>
+
+
+
+
+
+
+
+
+
+
+
+    <style>
+
+    /* -------------------------- */
+    /* 1. Checkbox Styling        */
+    /* -------------------------- */
+    .gallery-checkbox {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 10;
+      background: rgba(255,255,255,0.8);
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .gallery-item:hover .gallery-checkbox {
+      opacity: 1;
+    }
+
+    .gallery-checkbox-input {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .gallery-item:hover .gallery-checkbox-input,
+    .gallery-checkbox-input:checked {
+      opacity: 1;
+    }
+
+    /* -------------------------- */
+    /* 2. Multi Delete Container  */
+    /* -------------------------- */
+    .multi-delete-container {
+      display: flex;
+      justify-content: flex-end;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      transition: all 0.3s;
+    }
+
+    #multiDeleteBtn {
+      display: none;
+      align-items: center;
+      padding: 8px 15px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    #multiDeleteBtn:not([disabled]) {
+      display: inline-flex;
+      animation: pulse 2s infinite;
+      background-color: #dc3545;
+      border-color: #dc3545;
+    }
+
+    #multiDeleteBtn:hover {
+      background-color: #bb2d3b;
+      border-color: #b02a37;
+    }
+
+    #multiDeleteBtn i {
+      margin-right: 6px;
+    }
+
+    #multiDeleteBtn span#selectedCount {
+      margin: 0;
+      padding: 0;
+      font-weight: bold;
+      display: inline-block;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+      }
+    }
+
+    /* -------------------------- */
+    /* 3. Dropzone Upload         */
+    /* -------------------------- */
+    .dropzone-uploader {
+      border: 2px dashed #6777ef;
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #f8f9fa;
+    }
+
+    .dropzone-uploader:hover {
+      background: #f1f3ff;
+      border-color: #4e5bed;
+    }
+
+    .dropzone-uploader .dz-message {
+      color: #6777ef;
+    }
+
+    .dropzone-uploader .dz-message i {
+      margin-bottom: 15px;
+    }
+
+    /* -------------------------- */
+    /* 4. Preview Container       */
+    /* -------------------------- */
+    .preview-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .preview-item {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-item .remove-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 25px;
+      height: 25px;
+      background: #ff5252;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* -------------------------- */
+    /* 5. Folder Navigation       */
+    /* -------------------------- */
+    .folder-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .folder-tab {
+      padding: 8px 15px;
+      border-radius: 20px;
+      background: #f0f0f0;
+      color: #495057;
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .folder-tab:hover,
+    .folder-tab.active {
+      background: #6777ef;
+      color: white;
+    }
+
+    /* -------------------------- */
+    /* 6. Gallery Grid            */
+    /* -------------------------- */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .gallery-item {
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+      background: white;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    /* -------------------------- */
+    /* 7. Gallery Thumbnail       */
+    /* -------------------------- */
+    .gallery-thumbnail {
+      position: relative;
+      padding-top: 75%;
+      overflow: hidden;
+    }
+
+    .gallery-thumbnail img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+
+    .gallery-item:hover .gallery-thumbnail img {
+      transform: scale(1.05);
+    }
+
+    /* -------------------------- */
+    /* 8. Gallery Actions         */
+    /* -------------------------- */
+    .gallery-actions {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      gap: 5px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .gallery-item:hover .gallery-actions {
+      opacity: 1;
+    }
+
+    .gallery-actions .btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    /* -------------------------- */
+    /* 9. Gallery Info & Meta     */
+    /* -------------------------- */
+    .gallery-info {
+      padding: 12px;
+    }
+
+    .gallery-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 0;
+    }
+
+    .gallery-date {
+      font-size: 12px;
+      color: #6c757d;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .gallery-date i:first-child {
+      margin-right: 8px;
+      color: #6777ef;
+    }
+
+    .gallery-orientation {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .gallery-meta .text-muted {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .gallery-meta .text-muted i {
+      font-size: 12px;
+    }
+
+    /* -------------------------- */
+    /* 10. Empty State            */
+    /* -------------------------- */
+    .empty-state {
+      text-align: center;
+      padding: 40px 0;
+      color: #6c757d;
+    }
+
+    .empty-state i {
+      margin-bottom: 20px;
+      color: #e9ecef;
+    }
+
+    /* -------------------------- */
+    /* 11. Alert Response           */
+    /* -------------------------- */
+    .empty-state {
+      text-align: center;
+      padding: 40px 0;
+      color: #6c757d;
+    }
+
+    .empty-state i {
+      margin-bottom: 20px;
+      color: #e9ecef;
+    }
+
+    </style>
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Tambahkan sebelum </body> -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+// ==================== [1] IMPORT & INISIALISASI ====================
+document.addEventListener('DOMContentLoaded', function () {
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const previewContainer = document.getElementById('filePreview');
+  const categorySelect = document.getElementById('categorySelect');
+  const folderFilter = document.getElementById('folderFilter');
+  const folderTabs = document.querySelectorAll('.folder-tab');
+
+  // ==================== [2] MULTI DELETE - CHECKBOX ====================
+  const multiDeleteBtn = document.getElementById('multiDeleteBtn');
+  const checkboxes = document.querySelectorAll('.gallery-checkbox-input');
+
+  function handleCheckboxChange() {
+    const checkedBoxes = document.querySelectorAll('.gallery-checkbox-input:checked');
+    const selectedCount = document.getElementById('selectedCount');
+    selectedCount.textContent = checkedBoxes.length;
+
+    if (checkedBoxes.length > 0) {
+      multiDeleteBtn.disabled = false;
+      multiDeleteBtn.style.display = 'inline-flex';
+      document.querySelector('.multi-delete-container').classList.add('sticky');
+
+      checkedBoxes.forEach(checkbox => {
+        checkbox.closest('.gallery-item').style.boxShadow = '0 0 0 3px #dc3545';
+      });
+    } else {
+      multiDeleteBtn.style.display = 'none';
+      document.querySelector('.multi-delete-container').classList.remove('sticky');
+
+      document.querySelectorAll('.gallery-item').forEach(item => {
+        item.style.boxShadow = '';
+      });
+    }
+  }
+
+  checkboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', handleCheckboxChange);
+  });
+
+  function initCheckboxes() {
+    const checkboxes = document.querySelectorAll('.gallery-checkbox-input');
+    multiDeleteBtn.style.display = 'none';
+
+    checkboxes.forEach(checkbox => {
+      checkbox.checked = false;
+      checkbox.addEventListener('change', handleCheckboxChange);
+    });
+  }
+
+  initCheckboxes();
+
+  // ==================== [3] MULTI DELETE - ACTION ====================
+  multiDeleteBtn.addEventListener('click', function () {
+    const checkedBoxes = document.querySelectorAll('.gallery-checkbox-input:checked');
+    const ids = Array.from(checkedBoxes).map(checkbox => checkbox.value);
+
+    Swal.fire({
+      title: `Yakin ingin menghapus ${ids.length} gambar?`,
+      text: "Gambar yang dihapus tidak dapat dikembalikan!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: `Ya, Hapus ${ids.length} Gambar`,
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire({
+          title: 'Sedang menghapus...',
+          html: `Menghapus ${ids.length} gambar`,
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        fetch('/gallery/delete-multiple', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ ids })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            Swal.fire('Berhasil!', data.message, 'success').then(() => {
+              window.location.reload();
+            });
+          } else {
+            Swal.fire('Gagal!', data.message || 'Gagal menghapus gambar', 'error');
+          }
+        })
+        .catch(error => {
+          Swal.fire('Error!', 'Terjadi kesalahan: ' + error, 'error');
+        });
+      }
+    });
+  });
+
+  // ==================== [4] UPLOAD + PREVIEW ====================
+  dropzone.addEventListener('click', () => fileInput.click());
+
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('dragover');
+  });
+
+  dropzone.addEventListener('dragleave', () => {
+    dropzone.classList.remove('dragover');
+  });
+
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files.length > 0) {
+      fileInput.files = e.dataTransfer.files;
+      handleFiles(fileInput.files);
+    }
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+      handleFiles(fileInput.files);
+    }
+  });
+
+  function handleFiles(files) {
+    previewContainer.innerHTML = '';
+    const fileList = Array.from(files).slice(0, 5);
+
+    fileList.forEach(file => {
+      if (!file.type.startsWith('image/')) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const previewItem = document.createElement('div');
+        previewItem.className = 'preview-item';
+        previewItem.innerHTML = `
+          <img src="${e.target.result}" alt="${file.name}">
+          <div class="remove-btn" onclick="this.parentElement.remove()">
+            <i class="fas fa-times"></i>
+          </div>
+        `;
+        previewContainer.appendChild(previewItem);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ==================== [5] FILTER GALLERY ====================
+  function filterGallery(category) {
+    const items = document.querySelectorAll('.gallery-item');
+    items.forEach(item => {
+      item.style.display = (category === 'all' || item.dataset.category === category) ? 'block' : 'none';
+    });
+  }
+
+  folderFilter.addEventListener('change', (e) => {
+    filterGallery(e.target.value);
+  });
+
+  folderTabs.forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      e.preventDefault();
+      const category = tab.dataset.folder;
+      folderTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      filterGallery(category);
+    });
+  });
+
+  // ==================== [6] TOOLTIP ====================
+  $('[title]').tooltip();
+});
+
+// ==================== [7] MODAL PREVIEW ====================
+document.querySelectorAll('.preview-btn').forEach(btn => {
+  btn.addEventListener('click', function () {
+    const imgSrc = this.getAttribute('data-image');
+    document.getElementById('previewImage').src = imgSrc;
+    document.getElementById('downloadBtn').href = imgSrc;
+    const previewModal = new bootstrap.Modal(document.getElementById('imagePreviewModal'));
+    previewModal.show();
+  });
+});
+
+// Bootstrap tooltip (manual init)
+const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'));
+tooltipTriggerList.map(function (el) {
+  return new bootstrap.Tooltip(el, { trigger: 'hover' });
+});
+
+// ==================== [8] SINGLE DELETE ====================
+document.querySelectorAll('.delete-btn').forEach(btn => {
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    const deleteUrl = this.getAttribute('href');
+
+    Swal.fire({
+      title: 'Yakin ingin menghapus?',
+      text: "Gambar yang dihapus tidak dapat dikembalikan!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Ya, Hapus!',
+      cancelButtonText: 'Batal',
+      backdrop: `
+        rgba(0,0,0,0.7)
+        url("/img/nyan-cat.gif")
+        left top
+        no-repeat
+      `
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire({
+          title: 'Sedang menghapus...',
+          text: 'Mohon tunggu sebentar',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        fetch(deleteUrl, {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            Swal.fire('Terhapus!', 'Gambar berhasil dihapus.', 'success').then(() => {
+              window.location.reload();
+            });
+          } else {
+            Swal.fire('Gagal!', data.message || 'Gagal menghapus gambar', 'error');
+          }
+        })
+        .catch(error => {
+          Swal.fire('Error!', 'Terjadi kesalahan saat menghapus: ' + error, 'error');
+        });
+      }
+    });
+  });
+});
+
+// ==================== [9] ALERT DISMISS ====================
+document.querySelectorAll('.alert .close').forEach(closeBtn => {
+  closeBtn.addEventListener('click', function () {
+    this.closest('.alert').remove();
+  });
+});
+
+// ==================== [10] PREVIEW GAMBAR ====================
+document.querySelectorAll('.gallery-actions a').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    if (this.getAttribute('title') === 'Lihat') {
+      e.preventDefault();
+      const imgSrc = this.getAttribute('href');
+      Swal.fire({
+        imageUrl: imgSrc,
+        imageAlt: 'Preview Gambar',
+        showConfirmButton: false,
+        background: 'transparent',
+        backdrop: `
+          rgba(0,0,0,0.8)
+          url("${imgSrc}")
+          center center
+          no-repeat
+        `,
+        showCloseButton: true,
+        width: '80%'
+      });
+    }
+  });
+});
+
+</script>

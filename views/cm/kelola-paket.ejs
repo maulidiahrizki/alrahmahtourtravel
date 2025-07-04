@@ -1,0 +1,1655 @@
+<body>
+  <div id="app">
+    <div class="main-wrapper main-wrapper-1">
+      <%- include('../partials/navbar') %>
+      <%- include('../partials/sidebar_cm.ejs') %>
+
+      <div class="main-content">
+        <section class="section">
+          <!-- Header Section -->
+          <div class="section-header">
+            <h1>Kelola Paket Umroh</h1>
+            <div class="section-header-breadcrumb">
+              <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
+              <div class="breadcrumb-item">Paket Umroh</div>
+            </div>
+          </div>
+
+          <div class="section-body">
+            <!-- Tab Navigation -->
+            <div class="row mb-4">
+                <div class="col-12">
+                  <ul class="nav nav-tabs custom-tabs-card" id="packageTabs" role="tablist">
+                      <li class="nav-item">
+                          <a class="nav-link <%= activeTab === 'regular' ? 'active' : '' %>" 
+                            id="regular-tab" 
+                            data-toggle="tab" 
+                            href="#regular" 
+                            role="tab" 
+                            aria-controls="regular" 
+                            aria-selected="<%= activeTab === 'regular' ? 'true' : 'false' %>">
+                              <i class="fas fa-list-ul mr-2"></i>Paket Reguler
+                          </a>
+                      </li>
+                      <li class="nav-item">
+                          <a class="nav-link <%= activeTab === 'special' ? 'active' : '' %>" 
+                            id="special-tab" 
+                            data-toggle="tab" 
+                            href="#special" 
+                            role="tab" 
+                            aria-controls="special" 
+                            aria-selected="<%= activeTab === 'special' ? 'true' : 'false' %>">
+                              <i class="fas fa-gem mr-2"></i>Paket Layanan Khusus
+                          </a>
+                      </li>
+                      <li class="nav-item">
+                          <a class="nav-link <%= activeTab === 'informasi' ? 'active' : '' %>" 
+                            id="informasi-tab" 
+                            data-toggle="tab" 
+                            href="#informasi" 
+                            role="tab" 
+                            aria-controls="informasi" 
+                            aria-selected="<%= activeTab === 'informasi' ? 'true' : 'false' %>">
+                              <i class="fas fa-info-circle mr-2"></i>Paket Informasi
+                          </a>
+                      </li>
+                  </ul>
+                </div>
+            </div>
+
+            <div class="tab-content" id="packageTabsContent">
+              <!-- Regular Package Tab -->
+              <div class="tab-pane fade <%= activeTab === 'regular' ? 'show active' : '' %>" id="regular" role="tabpanel">
+                <!-- Search Section -->
+                <div class="row mb-4">
+                  <div class="col-12">
+                    <div class="card">
+                      <div class="card-body">
+                        <div class="float-right">
+                          <form id="searchRegularForm">
+                            <div class="input-group" style="width: 300px;">
+                              <input type="text" class="form-control" placeholder="Cari paket reguler..." id="searchRegularInput">
+                              <div class="input-group-append">
+                                <button class="btn btn-primary" type="submit">
+                                  <i class="fas fa-search"></i>
+                                </button>
+                              </div>
+                            </div>
+                          </form>
+                        </div>
+                        <a href="/paket/add" class="btn btn-primary">
+                          <i class="fas fa-plus"></i> Tambah Paket Reguler
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-12">
+                    <div class="card">
+                      <div class="card-header">
+                        <h4>Daftar Paket Reguler</h4>
+                      </div>
+                      
+                      <div class="card-body">
+                        <!-- Alert Notification -->
+                        <% if (messages.success) { %>
+                          <div class="alert alert-success alert-dismissible show fade">
+                            <div class="alert-body">
+                              <button class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                              </button>
+                              <i class="fas fa-check-circle mr-2"></i> <%= messages.success %>
+                            </div>
+                          </div>
+                        <% } %>
+                        <% if (messages.error) { %>
+                          <div class="alert alert-danger alert-dismissible show fade">
+                            <div class="alert-body">
+                              <button class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                              </button>
+                              <i class="fas fa-exclamation-circle mr-2"></i> <%= messages.error %>
+                            </div>
+                          </div>
+                        <% } %>
+
+                        <!-- Table View -->
+                        <div class="table-responsive">
+                          <table class="table" id="regularPackageTable" style="border-collapse: separate; border-spacing: 0 10px;">
+                            <thead>
+                              <tr style="background: white; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
+                                <th style="border-top-left-radius: 10px; border-bottom-left-radius: 10px;">No</th>
+                                <th>Banner</th>
+                                <th>Nama Paket</th>
+                                <th>Tanggal</th>
+                                <th>Hotel</th>
+                                <th>Harga</th>
+                                <th>Kuota</th>
+                                <th style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;">Aksi</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <% if (regular && regular.length > 0) { %>
+                                <% regular.forEach((paket, index) => { 
+                                  const diskon = Math.round((1 - paket.harga_promo/paket.harga_asli)*100);
+                                  let fasilitas = [];
+                                  let nonFasilitas = [];
+                                  
+                                  try {
+                                    fasilitas = typeof paket.fasilitas === 'string' ? JSON.parse(paket.fasilitas) : paket.fasilitas;
+                                    nonFasilitas = typeof paket.non_fasilitas === 'string' ? JSON.parse(paket.non_fasilitas) : paket.non_fasilitas;
+                                  } catch(e) {
+                                    console.error("Error parsing data:", e);
+                                    fasilitas = Array.isArray(paket.fasilitas) ? paket.fasilitas : [paket.fasilitas];
+                                    nonFasilitas = Array.isArray(paket.non_fasilitas) ? paket.non_fasilitas : [paket.non_fasilitas];
+                                  }
+                                %>
+                                  <!-- Main Row -->
+                                  <tr class="package-row" 
+                                      data-name="<%= paket.nama_paket.toLowerCase() %>" 
+                                      onclick="toggleDetails('regular', <%= index %>)"
+                                      style="background: white; border-radius: 10px; cursor: pointer; transition: all 0.3s ease;">
+                                    <td style="vertical-align: middle; border-top-left-radius: 10px; border-bottom-left-radius: 10px;">
+                                      <span class="badge badge-light" style="font-size: 14px; font-weight: 600;"><%= index + 1 %></span>
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                      <img src="<%= paket.gambar_banner %>" alt="banner" 
+                                          class="package-banner"
+                                          style="width: 100px; height: 130px; object-fit: cover; border-radius: 8px; cursor: pointer; margin-top: 12px; margin-bottom: 12px;"
+                                          onclick="event.stopPropagation(); showBannerPopup('<%= paket.gambar_banner %>')">
+                                    </td>
+                                    <td style="vertical-align: middle; font-weight: 600; color: #3a3a3a;">
+                                      <%= paket.nama_paket %>
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                      <span class="badge badge-light" style="background-color: #f0f5ff; color: #4a6cf7; font-weight: 500;">
+                                        <i class="far fa-calendar-alt mr-1"></i>
+                                        <%= new Date(paket.tanggal_berangkat).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) %>
+                                      </span>
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                      <div class="d-flex flex-column">
+                                        <span class="badge mb-1" style="background-color: rgba(74, 108, 247, 0.1); color: #4a6cf7; font-weight: 500; text-align: left;">
+                                          <i class="fas fa-hotel mr-1"></i> 
+                                          <span style="font-weight: 600;"><%= paket.hotel_madinah %></span> (<%= paket.bintang_madinah %>★)
+                                        </span>
+                                        <span class="badge" style="background-color: rgba(106, 176, 76, 0.1); color: #6ab04c; font-weight: 500; text-align: left;">
+                                          <i class="fas fa-hotel mr-1"></i> 
+                                          <span style="font-weight: 600;"><%= paket.hotel_mekah %></span> (<%= paket.bintang_mekah %>★)
+                                        </span>
+                                      </div>
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                      <div class="d-flex flex-column">
+                                        <% if (paket.harga_promo < paket.harga_asli) { %>
+                                          <span style="text-decoration: line-through; color: #a0a0a0; font-size: 13px;">
+                                            Rp<%= Number(paket.harga_asli).toLocaleString('id-ID') %>
+                                          </span>
+                                          <span style="color: #6ab04c; font-weight: 700; font-size: 16px;">
+                                            Rp<%= Number(paket.harga_promo).toLocaleString('id-ID') %>
+                                          </span>
+                                          <span class="badge mt-1" style="background-color: #ff6b6b; color: white; font-size: 11px; padding: 2px 8px; align-self: flex-start; border-radius: 10px;">
+                                            Hemat <%= diskon %>%
+                                          </span>
+                                        <% } else { %>
+                                          <span style="color: #4a6cf7; font-weight: 700; font-size: 16px;">
+                                            Rp<%= Number(paket.harga_asli).toLocaleString('id-ID') %>
+                                          </span>
+                                        <% } %>
+                                      </div>
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                      <span class="badge <%= paket.sisa_seat > 10 ? 'badge-success' : (paket.sisa_seat > 0 ? 'badge-warning' : 'badge-danger') %>"
+                                            style="font-weight: 500;
+                                                  padding: 6px 14px;
+                                                  border-radius: 12px;
+                                                  background: <%= paket.sisa_seat > 10 ? 'rgba(56, 161, 105, 0.2)' : (paket.sisa_seat > 0 ? 'rgba(255, 193, 7, 0.2)' : 'rgba(229, 62, 62, 0.2)') %>;
+                                                  color: <%= paket.sisa_seat > 10 ? '#2f855a' : (paket.sisa_seat > 0 ? '#b38b00' : '#c53030') %>;">
+                                        <i class="fas fa-chair" style="font-size: 0.85em;"></i>
+                                        <span>
+                                          <%= paket.sisa_seat > 0 ? paket.sisa_seat + ' Tersedia' : 'Habis' %>
+                                        </span>
+                                      </span>
+                                    </td>
+<td style="vertical-align: middle;">
+  <div class="action-buttons">
+    <!-- Edit -->
+<button class="btn-action btn-edit" 
+        onclick="window.location.href='/paket/edit/<%= paket.id_paket %>?tab=regular'"
+        title="Edit">
+  <i class="fas fa-pencil-alt"></i>
+</button>
+    
+    <!-- Toggle Status -->
+    <button class="btn-action <%= paket.is_aktif ? 'btn-deactivate' : 'btn-activate' %>" 
+            onclick="togglePackageStatus(<%= paket.id_paket %>, <%= paket.is_aktif %>)"
+            title="<%= paket.is_aktif ? 'Nonaktifkan' : 'Aktifkan' %>">
+      <i class="fas <%= paket.is_aktif ? 'fa-toggle-on' : 'fa-toggle-off' %>"></i>
+    </button>
+    
+    <!-- Delete -->
+    <button class="btn-action btn-delete" 
+            onclick="confirmDelete(<%= paket.id_paket %>)"
+            title="Hapus Permanen">
+      <i class="fas fa-trash"></i>
+    </button>
+  </div>
+</td>
+                                  </tr>
+                                  
+                                  <!-- Detail Row -->
+                                  <tr class="package-details" id="regular-detail-<%= index %>" style="display: none;">
+                                    <td colspan="8" class="p-0" style="border: none;">
+                                      <div class="detail-content" style="background: white; border-radius: 0 0 10px 10px; overflow: hidden; max-height: 0; transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);">
+                                        <div class="p-3" style="border-top: 1px dashed #e0e0e0;">
+                                          <div class="row">
+                                            <!-- Kolom Itinerary -->
+                                            <div class="col-md-4">
+                                              <div class="card" style="border: none; background: transparent;">
+                                                <div class="card-header" style="background: #f8f9fe; border-radius: 8px; padding: 8px 12px;">
+                                                  <h6 class="mb-0 d-flex justify-content-between align-items-center">
+                                                    <span><i class="fas fa-route text-primary mr-2"></i>Informasi Perjalanan</span>
+                                                  </h6>
+                                                </div>
+                                                <div class="card-body p-2">
+                                                  <div class="text-center py-3">
+                                                    <i class="fas fa-info-circle fa-2x text-primary mb-3"></i>
+                                                    <p class="text-muted mb-0">
+                                                      Jadwal perjalanan akan diberikan saat pendaftaran
+                                                    </p>
+                                                    <small class="text-danger">*Dapat berubah sesuai kondisi</small>
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            </div>
+
+                                            <!-- Kolom Fasilitas -->
+                                            <div class="col-md-4">
+                                              <div class="card" style="border: none; background: transparent;">
+                                                <div class="card-header" style="background: #f0f8ff; border-radius: 8px; padding: 8px 12px;">
+                                                  <h6 class="mb-0 d-flex justify-content-between align-items-center">
+                                                    <span><i class="fas fa-check-circle text-success mr-2"></i>Fasilitas</span>
+                                                  </h6>
+                                                </div>
+                                                <div class="card-body p-2" style="max-height: 200px; overflow-y: auto;">
+                                                  <ul class="list-unstyled">
+                                                    <% fasilitas.forEach(item => { %>
+                                                      <li class="mb-1 d-flex align-items-start">
+                                                        <i class="fas fa-check text-success mr-2 mt-1" style="font-size: 10px;"></i>
+                                                        <small class="text-dark" style="font-size: 12px;"><%= item %></small>
+                                                      </li>
+                                                    <% }); %>
+                                                  </ul>
+                                                </div>
+                                              </div>
+                                            </div>
+
+                                            <!-- Kolom Non-Fasilitas -->
+                                            <div class="col-md-4">
+                                              <div class="card" style="border: none; background: transparent;">
+                                                <div class="card-header" style="background: #fff5f5; border-radius: 8px; padding: 8px 12px;">
+                                                  <h6 class="mb-0 d-flex justify-content-between align-items-center">
+                                                    <span><i class="fas fa-times-circle text-danger mr-2"></i>Tidak Termasuk</span>
+                                                  </h6>
+                                                </div>
+                                                <div class="card-body p-2" style="max-height: 200px; overflow-y: auto;">
+                                                  <ul class="list-unstyled">
+                                                    <% nonFasilitas.forEach(item => { %>
+                                                      <li class="mb-1 d-flex align-items-start">
+                                                        <i class="fas fa-times text-danger mr-2 mt-1" style="font-size: 10px;"></i>
+                                                        <small class="text-dark" style="font-size: 12px;"><%= item %></small>
+                                                      </li>
+                                                    <% }); %>
+                                                  </ul>
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                <% }); %>
+                              <% } else { %>
+                                <tr>
+                                  <td colspan="8" class="text-center text-muted py-4">
+                                    <div class="empty-state">
+                                      <i class="fas fa-box-open fa-3x mb-3" style="color: #adb5bd;"></i>
+                                      <h5 style="font-weight: 600; color: #6c757d;">Belum ada data paket reguler</h5>
+                                      <p class="mb-0">Klik tombol "Tambah Paket Reguler" untuk menambahkan data baru</p>
+                                    </div>
+                                  </td>
+                                </tr>
+                              <% } %>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+<!-- Di bawah tabel regular -->
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card card-inactive">
+      <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+          <i class="fas fa-eye-slash text-muted mr-2"></i>
+          <span class="text-muted">Paket Non-Aktif</span>
+          <span class="badge badge-dark ml-2"><%= inactive.length %></span>
+        </h5>
+      </div>
+      <div class="card-body p-0">
+        <% if (inactive.length > 0) { %>
+          <div class="table-responsive">
+            <table class="table table-sm table-borderless mb-0">
+              <thead class="thead-light">
+                <tr>
+                  <th width="5%" class="text-center">#</th>
+                  <th width="15%">Banner</th>
+                  <th>Nama Paket</th>
+                  <th width="15%" class="text-center">Tanggal</th>
+                  <th width="15%" class="text-center">Status</th>
+                  <th width="20%" class="text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% inactive.forEach((paket, index) => { %>
+                  <tr class="inactive-row">
+                    <td class="text-center"><%= index + 1 %></td>
+                    <td>
+                      <img src="<%= paket.gambar_banner || '/assets/img/default-banner.jpg' %>" 
+                          class="img-thumbnail rounded" 
+                          style="width: 80px; height: 50px; object-fit: cover; cursor: pointer;"
+                          onclick="showBannerPopup('<%= paket.gambar_banner %>')">
+                    </td>
+                    <td class="align-middle">
+                      <div class="font-weight-bold"><%= paket.nama_paket %></div>
+                      <small class="text-muted">
+                        <%= paket.hotel_madinah %> & <%= paket.hotel_mekah %>
+                      </small>
+                    </td>
+                    <td class="text-center align-middle">
+                      <small><%= new Date(paket.tanggal_berangkat).toLocaleDateString('id-ID') %></small>
+                    </td>
+                    <td class="text-center align-middle">
+                      <span class="badge badge-status badge-secondary">
+                        <i class="fas fa-ban"></i> Non-Aktif
+                      </span>
+                    </td>
+                    <td class="text-center align-middle">
+                      <div class="d-flex justify-content-center" style="gap: 8px;">
+                        <!-- Tombol Aktifkan -->
+                        <button class="btn btn-sm btn-success rounded-circle" 
+                                style="width: 32px; height: 32px;"
+                                onclick="togglePackageStatus(<%= paket.id_paket %>, false)"
+                                title="Aktifkan">
+                          <i class="fas fa-power-off"></i>
+                        </button>
+                        
+                        <!-- Tombol Hapus -->
+<button class="btn btn-sm btn-danger rounded-circle" 
+        style="width: 32px; height: 32px;"
+        onclick="confirmHardDelete(<%= paket.id_paket %>)"
+        title="Hapus Permanen">
+  <i class="fas fa-trash"></i>
+</button>
+                      </div>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="text-center py-5">
+            <i class="fas fa-box-open fa-2x text-muted mb-3"></i>
+            <p class="text-muted mb-0">Tidak ada paket non-aktif</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+              </div>
+
+              <!-- Special Package Tab -->
+              <div class="tab-pane fade <%= activeTab === 'special' ? 'show active' : '' %>" id="special" role="tabpanel">
+                <!-- Search Section -->
+              <div class="row mb-4">
+                <div class="col-12">
+                  <div class="card">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                      <a href="/paket/layanan/add" class="btn btn-primary">
+                        <i class="fas fa-plus mr-2"></i> Tambah Layanan Khusus
+                      </a>
+                      
+                      <!-- Pastikan ID form dan input sesuai dengan JS -->
+                      <form id="searchSpecialForm" class="mb-0">
+                        <div class="input-group" style="width: 300px;">
+                          <input type="text" 
+                                class="form-control" 
+                                placeholder="Cari layanan khusus..." 
+                                id="searchSpecialInput">
+                          <div class="input-group-append">
+                            <button class="btn btn-primary" type="submit">
+                              <i class="fas fa-search"></i>
+                            </button>
+                            <button id="clearSpecialSearch" class="btn btn-light" type="button" style="display: none;">
+                              <i class="fas fa-times"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+                <div class="row">
+                  <div class="col-12">
+                    <div class="card">
+                      <div class="card-header">
+                        <h4>Daftar Layanan Khusus</h4>
+                      </div>
+                      
+                      <div class="card-body">
+                        <!-- Alert Notification -->
+                        <% if (messages.success) { %>
+                          <div class="alert alert-success alert-dismissible show fade">
+                            <div class="alert-body">
+                              <button class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                              </button>
+                              <i class="fas fa-check-circle mr-2"></i> <%= messages.success %>
+                            </div>
+                          </div>
+                        <% } %>
+                        <% if (messages.error) { %>
+                          <div class="alert alert-danger alert-dismissible show fade">
+                            <div class="alert-body">
+                              <button class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                              </button>
+                              <i class="fas fa-exclamation-circle mr-2"></i> <%= messages.error %>
+                            </div>
+                          </div>
+                        <% } %>
+
+                        <!-- Table View -->
+                <div class="table-responsive">
+                  <table class="table table-hover" id="specialPackageTable" style="border-collapse: separate; border-spacing: 0 10px;">
+                    <thead>
+                      <tr style="background: white; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
+                        <th style="border-top-left-radius: 10px; border-bottom-left-radius: 10px;">No</th>
+                        <th>Gambar</th>
+                        <th>Jenis Layanan</th>
+                        <th>Harga</th>
+                        <th>Minimal Jamaah</th>
+                        <th>Link WA</th>
+                        <th style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% if (layananKhusus && layananKhusus.length > 0) { %>
+                        <% layananKhusus.forEach((layanan, index) => { %>
+                          <tr style="background: white; border-radius: 10px; transition: all 0.3s ease;">
+                            <td style="vertical-align: middle; border-top-left-radius: 10px; border-bottom-left-radius: 10px;">
+                              <span class="badge badge-light" style="font-size: 14px; font-weight: 600;"><%= index + 1 %></span>
+                            </td>
+                            <td style="vertical-align: middle;">
+                              <div class="image-preview-small" 
+                                style="<%= layanan.gambar_banner ? 'background-image: url(' + layanan.gambar_banner + ');' : 'background-color: #f8f9fa;' %>
+                                width: 100px; height: 130px; object-fit: cover; border-radius: 8px; cursor: pointer; margin-top: 12px; margin-bottom: 12px; background-size: cover; background-position: center; cursor: pointer;"
+                                onclick="showBannerPopup('<%= layanan.gambar_banner || '/assets/img/placeholder-image.png' %>')">
+                                <% if (!layanan.gambar_banner) { %>
+                                  <div style="display: flex; justify-content: center; align-items: center; height: 100%; color: #6c757d;">
+                                    <i class="fas fa-image fa-lg"></i>
+                                  </div>
+                                <% } %>
+                              </div>
+                            </td>
+                            <td style="vertical-align: middle; font-weight: 600; color: #3a3a3a;">
+                              <%= layanan.jenis === 'badal_haji' ? 'Badal Haji' : 'Badal Umroh' %>
+                              <% if (layanan.deskripsi) { %>
+                                <small class="text-muted d-block mt-1" style="font-weight: normal;">
+                                  <%= layanan.deskripsi.length > 50 ? layanan.deskripsi.substring(0, 50) + '...' : layanan.deskripsi %>
+                                </small>
+                              <% } %>
+                            </td>
+                            <td style="vertical-align: middle;">
+                              <% if (layanan.harga) { %>
+                                <span style="color: #4a6cf7; font-weight: 700; font-size: 16px;">
+                                  Rp<%= Number(layanan.harga).toLocaleString('id-ID') %>
+                                </span>
+                              <% } else { %>
+                                <span class="badge badge-light" style="background-color: #f8f9fa; color: #6c757d; font-weight: 500;">
+                                  <i class="fas fa-info-circle mr-1"></i> Hubungi Kami
+                                </span>
+                              <% } %>
+                            </td>
+                            <td style="vertical-align: middle;">
+                              <span class="badge badge-light" 
+                                    style="background-color: #f0f5ff; color: #4a6cf7; font-weight: 500; padding: 6px 12px;">
+                                <i class="fas fa-users mr-1"></i>
+                                <%= layanan.jumlah_jamaah_minimal %> orang
+                              </span>
+                            </td>
+                            <td style="vertical-align: middle;">
+                              <% if (layanan.link_wa) { %>
+                                <a href="<%= layanan.link_wa %>" target="_blank" class="btn btn-sm btn-success">
+                                  <i class="fab fa-whatsapp"></i> WhatsApp
+                                </a>
+                              <% } else { %>
+                                <span class="badge badge-secondary">Belum ada</span>
+                              <% } %>
+                            </td>
+                            <td style="vertical-align: middle; border-top-right-radius: 10px; border-bottom-right-radius: 10px;">
+                              <div class="d-flex" style="gap: 10px;">
+                                <a href="/paket/layanan/edit/<%= layanan.id_layanan %>" 
+                                  class="btn btn-sm btn-icon btn-primary" 
+                                  style="border-radius: 6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
+                                  <i class="fas fa-pencil-alt" style="font-size: 14px;"></i>
+                                </a>
+                                <button onclick="confirmDeleteLayanan(<%= layanan.id_layanan %>)" 
+                                        class="btn btn-sm btn-icon btn-danger" 
+                                        style="border-radius: 6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
+                                  <i class="fas fa-trash" style="font-size: 14px;"></i>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        <% }); %>
+                      <% } else { %>
+                        <tr>
+                          <td colspan="6" class="text-center text-muted py-4">
+                            <div class="empty-state">
+                              <i class="fas fa-box-open fa-3x mb-3" style="color: #adb5bd;"></i>
+                              <h5 style="font-weight: 600; color: #6c757d;">Belum ada data layanan khusus</h5>
+                              <p class="mb-0">Klik tombol "Tambah Layanan Khusus" untuk menambahkan data baru</p>
+                            </div>
+                          </td>
+                        </tr>
+                      <% } %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+                      </div>
+                    </div>
+                  </div>
+              </div>
+
+              <!-- Konten Tab Paket Informasi -->
+              <div class="tab-pane fade <%= activeTab === 'informasi' ? 'show active' : '' %>" id="informasi" role="tabpanel">
+                <div class="row mb-4">
+                  <div class="col-12">
+                    <div class="card">
+                      <div class="card-body">
+                        <div class="float-right">
+                          <form id="searchInformasiForm">
+                            <div class="input-group" style="width: 300px;">
+                              <input type="text" class="form-control" placeholder="Cari paket informasi..." id="searchInformasiInput">
+                              <div class="input-group-append">
+                                <button class="btn btn-primary" type="submit">
+                                  <i class="fas fa-search"></i>
+                                </button>
+                              </div>
+                            </div>
+                          </form>
+                        </div>
+                        <a href="/paket/informasi/add" class="btn btn-primary">
+                          <i class="fas fa-plus"></i> Tambah Paket Informasi
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-12">
+                    <div class="card">
+                      <div class="card-header">
+                        <h4>Daftar Paket Informasi</h4>
+                      </div>
+                      
+                      <div class="card-body">
+                        <% if (messages.success) { %>
+                          <div class="alert alert-success alert-dismissible show fade">
+                            <div class="alert-body">
+                              <button class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                              </button>
+                              <i class="fas fa-check-circle mr-2"></i> <%= messages.success %>
+                            </div>
+                          </div>
+                        <% } %>
+                        <% if (messages.error) { %>
+                          <div class="alert alert-danger alert-dismissible show fade">
+                            <div class="alert-body">
+                              <button class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                              </button>
+                              <i class="fas fa-exclamation-circle mr-2"></i> <%= messages.error %>
+                            </div>
+                          </div>
+                        <% } %>
+
+                        <div class="table-responsive">
+                          <table class="table" id="informasiTable" style="border-collapse: separate; border-spacing: 0 10px;">
+                            <thead>
+                              <tr style="background: white; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);">
+                                <th style="border-top-left-radius: 10px; border-bottom-left-radius: 10px;">No</th>
+                                <th>Banner</th>
+                                <th>Judul Program</th>
+                                <th>Deskripsi</th>
+                                <th>Link WA</th>
+                                <th style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;">Aksi</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <% if (paketInfo && paketInfo.length > 0) { %>
+                                <% paketInfo.forEach((paket, index) => { 
+                                  let fasilitas = [];
+                                  let nonFasilitas = [];
+                                  
+                                  try {
+                                    fasilitas = typeof paket.fasilitas === 'string' ? JSON.parse(paket.fasilitas) : paket.fasilitas;
+                                    nonFasilitas = typeof paket.non_fasilitas === 'string' ? JSON.parse(paket.non_fasilitas) : paket.non_fasilitas;
+                                  } catch(e) {
+                                    console.error("Error parsing data:", e);
+                                    fasilitas = Array.isArray(paket.fasilitas) ? paket.fasilitas : [paket.fasilitas];
+                                    nonFasilitas = Array.isArray(paket.non_fasilitas) ? paket.non_fasilitas : [paket.non_fasilitas];
+                                  }
+                                %>
+                                  <tr style="background: white; border-radius: 10px; transition: all 0.3s ease;">
+                                    <td style="vertical-align: middle; border-top-left-radius: 10px; border-bottom-left-radius: 10px;">
+                                      <span class="badge badge-light" style="font-size: 14px; font-weight: 600;"><%= index + 1 %></span>
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                      <img src="<%= paket.gambar_banner %>" alt="banner" 
+                                          class="package-banner"
+                                          style="width: 100px; height: 130px; object-fit: cover; border-radius: 8px; cursor: pointer; margin-top: 12px; margin-bottom: 12px;"
+                                          onclick="showBannerPopup('<%= paket.gambar_banner %>')">
+                                    </td>
+                                    <td style="vertical-align: middle; font-weight: 600; color: #3a3a3a;">
+                                      <%= paket.judul_program %>
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                      <small class="text-muted">
+                                        <%= paket.deskripsi.length > 100 ? paket.deskripsi.substring(0, 100) + '...' : paket.deskripsi %>
+                                      </small>
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                      <% if (paket.link_wa) { %>
+                                        <a href="<%= paket.link_wa %>" target="_blank" class="btn btn-sm btn-success">
+                                          <i class="fab fa-whatsapp"></i> WhatsApp
+                                        </a>
+                                      <% } else { %>
+                                        <span class="badge badge-secondary">Belum ada</span>
+                                      <% } %>
+                                    </td>
+                                    <td style="vertical-align: middle; border-top-right-radius: 10px; border-bottom-right-radius: 10px;">
+                                      <div class="d-flex" style="gap: 10px;">
+                                        <a href="/paket/informasi/edit/<%= paket.id_informasi %>"
+                                          class="btn btn-sm btn-icon btn-primary"
+                                            style="border-radius: 6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;"
+                                          onclick="event.stopPropagation()">
+                                          <i class="fas fa-pencil-alt"></i>
+                                        </a>
+                                        <button onclick="confirmDeleteInformasi(<%= paket.id_informasi %>)" 
+                                                class="btn btn-sm btn-danger" style="border-radius: 6px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
+                                          <i class="fas fa-trash"></i>
+                                        </button>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                <% }); %>
+                              <% } else { %>
+                                <tr>
+                                  <td colspan="5" class="text-center text-muted py-4">
+                                    <div class="empty-state">
+                                      <i class="fas fa-box-open fa-3x mb-3" style="color: #adb5bd;"></i>
+                                      <h5 style="font-weight: 600; color: #6c757d;">Belum ada data paket informasi</h5>
+                                      <p class="mb-0">Klik tombol "Tambah Paket Informasi" untuk menambahkan data baru</p>
+                                    </div>
+                                  </td>
+                                </tr>
+                              <% } %>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <%- include('../partials/footer') %>
+    </div>
+  </div>
+
+  <!-- Banner Popup Modal -->
+<div id="imagePopup" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); z-index: 9999; align-items: center; justify-content: center;">
+  <div style="position: relative; max-width: 80%; max-height: 80%;">
+    <img id="popupImage" src="" alt="Popup Image" style="max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 5px 30px rgba(0,0,0,0.3);">
+    <button id="closePopup" style="position: absolute; top: -15px; right: -15px; background: #ffffff; color: rgb(0, 0, 0); border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.2);">×</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+
+    // Handle toggle switch
+$(document).on('change', '.status-toggle', function() {
+  const id = $(this).data('id');
+  const isActive = $(this).is(':checked');
+  
+  Swal.fire({
+    title: isActive ? 'Aktifkan Paket?' : 'Nonaktifkan Paket?',
+    html: `<div class="alert ${isActive ? 'alert-success' : 'alert-warning'}">
+           <i class="fas fa-exclamation-circle mr-2"></i>
+           Anda yakin ingin ${isActive ? 'mengaktifkan' : 'menonaktifkan'} paket ini?
+           </div>`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: `Ya, ${isActive ? 'Aktifkan' : 'Nonaktifkan'}`,
+    cancelButtonText: 'Batal',
+    reverseButtons: true
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = `/paket/toggle-status/${id}?tab=${getCurrentTab()}`;
+    } else {
+      // Kembalikan toggle ke state semula
+      $(this).prop('checked', !isActive);
+    }
+  });
+});
+
+// Handle delete button
+$(document).on('click', '.delete-btn', function() {
+  const id = $(this).data('id');
+  
+  Swal.fire({
+    title: 'Hapus Permanen?',
+    html: `<div class="alert alert-danger">
+           <i class="fas fa-exclamation-triangle mr-2"></i>
+           Data akan dihapus dari database dan tidak dapat dikembalikan!
+           </div>`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, Hapus!',
+    cancelButtonText: 'Batal',
+    reverseButtons: true
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = `/paket/delete/${id}?tab=${getCurrentTab()}`;
+    }
+  });
+});
+
+// Fungsi helper untuk mendapatkan tab aktif
+function getCurrentTab() {
+  return $('.nav-tabs .nav-link.active').attr('aria-controls');
+}
+
+// Ganti semua fungsi confirmHardDelete dengan ini
+function confirmHardDelete(id) {
+  Swal.fire({
+    title: 'Hapus Permanen?',
+    html: `<div class="alert alert-danger">
+           <i class="fas fa-exclamation-triangle mr-2"></i>
+           Data akan dihapus permanen dari database dan tidak bisa dikembalikan!
+           </div>`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, Hapus Permanen!',
+    cancelButtonText: 'Batal',
+    reverseButtons: true,
+    customClass: {
+      confirmButton: 'btn btn-danger',
+      cancelButton: 'btn btn-light'
+    }
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = `/paket/hard-delete/${id}`;
+    }
+  });
+}
+
+
+$(document).ready(function() {
+  // Aktifkan tab berdasarkan parameter URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const activeTab = urlParams.get('tab');
+  
+  if (activeTab) {
+    // Hilangkan semua active class terlebih dahulu
+    $('.nav-tabs .nav-link').removeClass('active');
+    $('.tab-pane').removeClass('show active');
+    
+    // Aktifkan tab yang sesuai
+    $(`#${activeTab}-tab`).addClass('active');
+    $(`#${activeTab}`).addClass('show active');
+  }
+
+  // Pertahankan tab aktif saat klik tab
+  $('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
+    const tabId = $(e.target).attr('aria-controls');
+    history.pushState(null, null, `?tab=${tabId}`);
+  });
+});
+
+    // Fungsi konfirmasi hapus untuk paket informasi
+function confirmDeleteInformasi(id) {
+  Swal.fire({
+    title: 'Hapus Paket Informasi?',
+    text: "Data tidak bisa dikembalikan!",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#3085d6',
+    confirmButtonText: 'Ya, Hapus!',
+    cancelButtonText: 'Batal'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = `/paket/informasi/delete/${id}`;
+    }
+  });
+}
+
+// Fungsi search untuk paket informasi
+function filterInformasiPackages(searchTerm) {
+  const term = searchTerm.toLowerCase();
+  $('#informasiTable tbody tr').each(function() {
+    const judul = $(this).find('td:eq(2)').text().toLowerCase();
+    const deskripsi = $(this).find('td:eq(3)').text().toLowerCase();
+    
+    if (judul.includes(term) || deskripsi.includes(term)) {
+      $(this).show();
+    } else {
+      $(this).hide();
+    }
+  });
+}
+
+// Search Paket Informasi
+$('#searchInformasiForm').on('submit', function(e) {
+  e.preventDefault();
+  filterInformasiPackages($('#searchInformasiInput').val());
+});
+
+$('#searchInformasiInput').on('input', function() {
+  filterInformasiPackages($(this).val());
+});
+
+      $(document).ready(function() {
+        // Pertahankan tab yang aktif berdasarkan URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const activeTab = urlParams.get('tab');
+        
+        if (activeTab === 'special') {
+          $('.nav-tabs a[href="#special"]').tab('show');
+        }
+      });
+
+      // Fungsi search khusus untuk layanan khusus
+      function filterSpecialPackages(searchTerm) {
+        const term = searchTerm.toLowerCase();
+        $('#specialPackageTable tbody tr').each(function() {
+          const jenis = $(this).find('td:eq(2)').text().toLowerCase(); // Kolom Jenis Layanan
+          const deskripsi = $(this).find('td:eq(2) small').text().toLowerCase(); // Deskripsi kecil
+          const harga = $(this).find('td:eq(3)').text().toLowerCase(); // Kolom Harga
+          
+          if (jenis.includes(term) || deskripsi.includes(term) || harga.includes(term)) {
+            $(this).show();
+          } else {
+            $(this).hide();
+          }
+        });
+      }
+
+      // Search Layanan Khusus
+      $('#searchSpecialForm').on('submit', function(e) {
+        e.preventDefault();
+        filterSpecialPackages($('#searchSpecialInput').val());
+      });
+
+      $('#searchSpecialInput').on('input', function() {
+        filterSpecialPackages($(this).val());
+      });
+
+    // Smooth Toggle Function
+    function toggleDetails(type, index) {
+      const detailRow = $(`#${type}-detail-${index}`);
+      const detailContent = detailRow.find('.detail-content');
+      const packageRow = $(`.package-row:eq(${index})`);
+      
+      // Close all other details first
+      $('.package-details').not(detailRow).each(function() {
+        $(this).find('.detail-content').css('max-height', '0');
+        setTimeout(() => $(this).hide(), 300);
+      });
+      
+      // Toggle current detail
+      if (detailRow.is(':visible')) {
+        detailContent.css('max-height', '0');
+        setTimeout(() => detailRow.hide(), 300);
+        packageRow.css('border-radius', '10px');
+      } else {
+        detailRow.show();
+        const contentHeight = detailRow.find('.p-3').outerHeight();
+        detailContent.css('max-height', contentHeight + 'px');
+        packageRow.css('border-radius', '10px 10px 0 0');
+      }
+    }
+
+    // Search Functionality
+    $(document).ready(function() {
+      // Regular package search
+      $('#searchRegularForm').submit(function(e) {
+        e.preventDefault();
+        filterPackages('regular');
+      });
+      
+      $('#searchRegularInput').keyup(function() {
+        filterPackages('regular');
+      });
+      
+      // Special package search
+      // Tombol clear search
+      $('#clearSpecialSearch').click(function() {
+        $('#searchSpecialInput').val('');
+        filterSpecialPackages('');
+        $(this).hide();
+      });
+
+      // Tampilkan tombol clear saat input tidak kosong
+      $('#searchSpecialInput').on('input', function() {
+        $('#clearSpecialSearch').toggle(!!$(this).val());
+      });
+      
+      function filterPackages(type) {
+        const searchTerm = $(`#search${type.charAt(0).toUpperCase() + type.slice(1)}Input`).val().toLowerCase();
+        
+        $(`#${type}PackageTable .package-row`).each(function(index) {
+          const packageName = $(this).data('name');
+          if (packageName.includes(searchTerm)) {
+            $(this).show();
+            $(`#${type}-detail-${index}`).hide();
+          } else {
+            $(this).hide();
+            $(`#${type}-detail-${index}`).hide();
+          }
+        });
+      }
+    });
+
+    // Replace your existing showBannerPopup function with this one
+    function showBannerPopup(imageUrl) {
+      const popup = document.getElementById('imagePopup');
+      const popupImg = document.getElementById('popupImage');
+      
+      popupImg.src = imageUrl;
+      popup.style.display = 'flex';
+      
+      // Close when clicking outside the image
+      popup.addEventListener('click', function(e) {
+        if (e.target === popup) {
+          popup.style.display = 'none';
+        }
+      });
+      
+      // Close with escape key
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          popup.style.display = 'none';
+        }
+      });
+    }
+    
+    // Close button functionality
+    document.getElementById('closePopup').addEventListener('click', function() {
+      document.getElementById('imagePopup').style.display = 'none';
+    });
+
+
+  function confirmDelete(id) {
+    Swal.fire({
+      title: 'Hapus Paket?',
+      text: "Data tidak bisa dikembalikan!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Ya, Hapus!',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.location.href = `/paket/delete/${id}`;
+      }
+    });
+  }
+
+  // Fungsi konfirmasi hapus khusus untuk layanan
+  function confirmDeleteLayanan(id) {
+    Swal.fire({
+      title: 'Hapus Layanan Khusus?',
+      text: "Data tidak bisa dikembalikan!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Ya, Hapus!',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.location.href = `/paket/layanan/delete/${id}`;
+      }
+    });
+  }
+
+
+    // Simpan tab aktif di localStorage
+  $('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
+    localStorage.setItem('lastTab', $(e.target).attr('href'));
+  });
+
+  // Redirect edit dengan tab yang benar
+  function handleEdit(paketId, tab) {
+    window.location.href = `/paket/edit-form/${paketId}?tab=${tab}`;
+  }
+
+// Fungsi toggle status
+function togglePackageStatus(id, isActive) {
+  Swal.fire({
+    title: 'Aktifkan Paket?',
+    html: `<div class="alert alert-success">
+           <i class="fas fa-power-off mr-2"></i>
+           Paket akan ditampilkan ke publik
+           </div>`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, Aktifkan',
+    cancelButtonText: 'Batal',
+    reverseButtons: true,
+    customClass: {
+      confirmButton: 'btn btn-success',
+      cancelButton: 'btn btn-light'
+    }
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = `/paket/toggle-status/${id}?tab=regular`;
+    }
+  });
+}
+
+// Fungsi konfirmasi hapus
+function confirmDelete(id) {
+  Swal.fire({
+    title: 'Hapus Permanen?',
+    html: `<div class="alert alert-danger">
+           <i class="fas fa-exclamation-triangle mr-2"></i>
+           Data akan dihapus dari database!
+           </div>`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, Hapus',
+    cancelButtonText: 'Batal',
+    reverseButtons: true,
+    customClass: {
+      confirmButton: 'btn btn-danger',
+      cancelButton: 'btn btn-light'
+    }
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = `/paket/delete/${id}?tab=regular`;
+    }
+  });
+}
+
+// Fungsi delete dengan animasi
+function confirmDelete(id) {
+  Swal.fire({
+    title: 'Hapus Permanen?',
+    html: `<div class="custom-alert custom-alert-danger">
+           <i class="fas fa-exclamation-triangle mr-2"></i>
+           Data akan dihapus dari database secara permanen!
+           </div>`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, Hapus',
+    cancelButtonText: 'Batal',
+    reverseButtons: true,
+    customClass: {
+      confirmButton: 'btn btn-danger',
+      cancelButton: 'btn btn-light'
+    }
+  }).then((result) => {
+    if (result.isConfirmed) {
+      const btn = $(`.btn-delete[onclick*="${id}"]`);
+      btn.html('<i class="fas fa-spinner fa-spin"></i>');
+      window.location.href = `/paket/delete/${id}?tab=${getCurrentTab()}`;
+    }
+  });
+}
+
+function togglePackageStatus(id, isActive) {
+  const action = isActive ? 'nonaktifkan' : 'aktifkan';
+  
+  Swal.fire({
+    title: `${isActive ? 'Nonaktifkan' : 'Aktifkan'} Paket?`,
+    html: `<div class="alert ${isActive ? 'alert-warning' : 'alert-success'}">
+           <i class="fas ${isActive ? 'fa-eye-slash' : 'fa-eye'} mr-2"></i>
+           Anda akan ${action} paket ini
+           </div>`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: `Ya, ${action}`,
+    cancelButtonText: 'Batal',
+    reverseButtons: true
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = `/paket/toggle-status/${id}?tab=regular`;
+    }
+  });
+}
+
+  </script>
+
+  <style>
+
+/* Style untuk image preview kecil */
+.image-preview-small {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 1px solid #e0e0e0;
+}
+
+.image-preview-small:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Style untuk placeholder harga */
+.harga-placeholder {
+  background-color: #f8f9fa;
+  padding: 5px 10px;
+  border-radius: 4px;
+  display: inline-block;
+  font-style: italic;
+  color: #6c757d;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .image-preview-small {
+    width: 80px !important;
+    height: 50px !important;
+  }
+  
+  #specialPackageTable td, 
+  #specialPackageTable th {
+    padding: 8px 5px;
+    font-size: 14px;
+  }
+}
+ 
+    /* Card Style Tabs */
+    .custom-tabs-card {
+        border-bottom: none;
+    }
+
+    .custom-tabs-card .nav-item {
+        margin-right: 5px;
+    }
+
+    .custom-tabs-card .nav-link {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px 5px 0 0;
+        color: #495057;
+        font-weight: 500;
+        padding: 10px 15px;
+        transition: all 0.3s ease;
+    }
+
+    .custom-tabs-card .nav-link.active {
+        background-color: #fff;
+        border-bottom-color: transparent;
+        box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+        color: #007bff;
+    }
+
+    .custom-tabs-card .nav-link:hover {
+        border-color: #adadad #adadad #f8f9fa;
+        color: #007bff;
+    }
+
+    /* Di bagian style */
+.custom-switch .custom-control-label::before {
+  background-color: #adb5bd;
+  border-color: #adb5bd;
+  height: 1.25rem;
+}
+
+.custom-switch .custom-control-input:checked ~ .custom-control-label::before {
+  background-color: #4a6cf7;
+  border-color: #4a6cf7;
+}
+
+.custom-switch .custom-control-label::after {
+  background-color: white;
+  width: calc(1.25rem - 4px);
+  height: calc(1.25rem - 4px);
+  top: calc(0.25rem + 2px);
+}
+
+/* Animasi toggle */
+.custom-switch .custom-control-label::before {
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Style untuk tabel non-aktif */
+.table-inactive {
+  background-color: #f8f9fa !important;
+}
+
+.table-inactive td {
+  opacity: 0.7;
+}
+
+/* Card Non-Aktif */
+.card-inactive {
+  border-left: 3px solid #6c757d;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Baris tabel non-aktif */
+.inactive-row {
+  transition: all 0.2s;
+  background-color: rgba(248, 249, 250, 0.5);
+}
+
+.inactive-row:hover {
+  background-color: rgba(248, 249, 250, 0.8);
+}
+
+/* Badge status */
+.badge-status {
+  padding: 5px 10px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Tombol aksi */
+.btn-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Efek hover tombol */
+.btn-success:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+.btn-danger:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+}
+
+/* Badge status */
+.badge-status {
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge-active {
+  background-color: rgba(40, 167, 69, 0.15);
+  color: #28a745;
+}
+
+.badge-inactive {
+  background-color: rgba(108, 117, 125, 0.15);
+  color: #6c757d;
+}
+
+    /* Enhanced Styles */
+    .package-row {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border-radius: 10px;
+      margin-bottom: 0;
+    }
+    
+    .package-row:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .package-details {
+      display: none;
+      transition: all 0.3s ease;
+    }
+    
+    .detail-content {
+      overflow: hidden;
+      background: #f9fafc;
+      border-radius: 0 0 10px 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    /* Style untuk container aksi */
+.action-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+/* Base style untuk semua tombol aksi */
+.btn-action {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+.btn-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Edit Button */
+.btn-edit {
+  background-color: #4a6cf7;
+  color: white;
+}
+
+.btn-edit:hover {
+  background-color: #3a5bd9;
+}
+
+/* Activate Button */
+.btn-activate {
+  background-color: #28a745;
+  color: white;
+}
+
+.btn-activate:hover {
+  background-color: #218838;
+}
+
+/* Deactivate Button */
+.btn-deactivate {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.btn-deactivate:hover {
+  background-color: #e0a800;
+}
+
+/* Delete Button */
+.btn-delete {
+  background-color: #dc3545;
+  color: white;
+}
+
+.btn-delete:hover {
+  background-color: #c82333;
+}
+
+/* Icon toggle animation */
+.fa-toggle-on, .fa-toggle-off {
+  transition: transform 0.3s ease;
+}
+
+.btn-action:hover .fa-toggle-on {
+  transform: scale(1.1) rotate(10deg);
+}
+
+.btn-action:hover .fa-toggle-off {
+  transform: scale(1.1) rotate(-10deg);
+}
+
+/* Custom Alert Style */
+.custom-alert {
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  border-left: 4px solid;
+}
+
+.custom-alert-warning {
+  background-color: rgba(255, 193, 7, 0.15);
+  border-left-color: #ffc107;
+  color: #856404;
+}
+
+.custom-alert-success {
+  background-color: rgba(40, 167, 69, 0.15);
+  border-left-color: #28a745;
+  color: #155724;
+}
+
+.custom-alert-danger {
+  background-color: rgba(220, 53, 69, 0.15);
+  border-left-color: #dc3545;
+  color: #721c24;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 5px;
+}
+
+.status-active {
+  background-color: rgba(40, 167, 69, 0.15);
+  color: #28a745;
+}
+
+.status-inactive {
+  background-color: rgba(108, 117, 125, 0.15);
+  color: #6c757d;
+}
+
+    /* Di bagian style */
+.package-row.inactive {
+  opacity: 0.6;
+  background-color: #f8f9fa;
+}
+
+.package-row.inactive:hover {
+  opacity: 0.8;
+}
+
+.status-badge {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 10px;
+}
+
+.status-active {
+  background-color: rgba(40, 167, 69, 0.2);
+  color: #28a745;
+}
+
+.status-inactive {
+  background-color: rgba(108, 117, 125, 0.2);
+  color: #6c757d;
+}
+    
+    /* Tab Styles */
+    .nav-tabs {
+      border-bottom: 2px solid #dee2e6;
+    }
+    
+    .nav-tabs .nav-link {
+      border: none;
+      color: #6c757d;
+      font-weight: 500;
+      padding: 12px 20px;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-tabs .nav-link.active {
+      color: #4a6cf7;
+      border-bottom: 3px solid #4a6cf7;
+      background-color: transparent;
+    }
+    
+    .nav-tabs .nav-link:hover {
+      color: #4a6cf7;
+    }
+
+    /* Style khusus untuk card non-aktif */
+.card-inactive {
+  border-left: 4px solid #6c757d;
+  background-color: #f8f9fa;
+}
+
+.inactive-row {
+  opacity: 0.85;
+  transition: all 0.3s;
+}
+
+.inactive-row:hover {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+/* Badge status */
+.badge-status {
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+}
+
+.badge-inactive {
+  background-color: rgba(108, 117, 125, 0.15);
+  color: #6c757d;
+}
+
+/* Ukuran tabel */
+.table-sm td, .table-sm th {
+  padding: 0.75rem;
+}
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 0;
+      color: #6c757d;
+    }
+    
+    .empty-state-icon {
+      font-size: 48px;
+      color: #adb5bd;
+      margin-bottom: 20px;
+    }
+    
+    /* Scrollbar styling */
+    .card-body::-webkit-scrollbar {
+      width: 5px;
+    }
+    
+    .card-body::-webkit-scrollbar-thumb {
+      background-color: rgba(0,0,0,0.1);
+      border-radius: 10px;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      
+      .package-row, .package-details {
+        min-width: 800px;
+      }
+      
+      .nav-tabs .nav-link {
+        padding: 8px 12px;
+        font-size: 14px;
+      }
+      
+      .empty-state {
+        padding: 20px;
+      }
+    }
+
+      /* Add these styles to your existing style section */
+  #imagePopup {
+    transition: opacity 0.3s ease;
+  }
+  
+  #popupImage {
+    transition: transform 0.3s ease;
+  }
+  
+  #popupImage:hover {
+    transform: scale(1.02);
+  }
+  
+  #closePopup {
+    transition: all 0.2s ease;
+  }
+  
+  #closePopup:hover {
+    background: #ff5252 !important;
+    transform: scale(1.1);
+  }
+
+  #specialPackageTable tbody tr {
+  transition: all 0.3s ease-out;
+}
+
+#specialPackageTable tbody tr:not([style*="display: none"]) {
+  animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+  </style>

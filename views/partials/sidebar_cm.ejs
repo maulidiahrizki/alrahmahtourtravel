@@ -1,0 +1,35 @@
+
+<!-- AREA AWAL DARI SIDEBAR (MENU-MENU) -->
+<div class="main-sidebar sidebar-style-2">
+  <aside id="sidebar-wrapper">
+    <div class="sidebar-brand">
+      <a href="/">AL RAHMAH</a>
+    </div>
+    <div class="sidebar-brand sidebar-brand-sm">
+      <a href="/">AR</a>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="menu-header">Dashboard</li>
+      <li class="<%= currentPath === '/dashboard' ? 'active' : '' %>">
+        <a href="/dashboard" class="nav-link"><i class="fas fa-fire"></i><span>Halaman Utama</span></a>
+      </li>
+      
+      <li class="menu-header">Kelola</li>
+      <li class="<%= currentPath === '/paket' ? 'active' : '' %>">
+        <a href="/paket" class="nav-link"><i class="fas fa-suitcase-rolling"></i><span>Paket Haji/Umroh</span></a>
+      </li>
+      
+      <li class="<%= currentPath === '/gallery' ? 'active' : '' %>">
+        <a href="/gallery" class="nav-link"><i class="fas fa-images"></i><span>Galeri</span></a>
+      </li>
+
+      <li class="<%= currentPath === '/testimoni' ? 'active' : '' %>">
+          <a href="/testimoni" class="nav-link">
+              <i class="fas fa-comment-alt"></i><span>Kelola Testimoni</span>
+          </a>
+      </li>
+    
+    </ul>
+  </aside>
+</div>
+<!-- AREA AKHIR DARI SIDEBAR (MENU-MENU) -->

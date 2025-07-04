@@ -1,0 +1,894 @@
+<body>
+  <div id="app">
+    <%- include('../partials/navbar') %>
+    <%- include('../partials/sidebar_cm.ejs') %>
+
+    <!-- Load jQuery and Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <div class="main-content">
+      <section class="section">
+        <div class="section-header">
+          <h1>Kelola Testimoni Jamaah</h1>
+          <div class="section-header-breadcrumb">
+            <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
+            <div class="breadcrumb-item">Testimoni</div>
+          </div>
+        </div>
+
+        <div class="section-body">
+      <!-- Statistik Cards -->
+      <div class="row stat-cards">
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon bg-primary">
+              <i class="fas fa-comments"></i>
+            </div>
+            <div class="stat-info">
+              <h3><%= stats.total %></h3>
+              <p>Total Testimoni</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon bg-warning">
+              <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-info">
+              <h3><%= stats.pending %></h3>
+              <p>Menunggu</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon bg-success">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-info">
+              <h3><%= stats.approved %></h3>
+              <p>Disetujui</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3 col-6">
+          <div class="stat-card">
+            <div class="stat-icon bg-info">
+              <i class="fas fa-star"></i>
+            </div>
+            <div class="stat-info">
+              <h3><%= parseFloat(stats.avg_rating || 0).toFixed(1) %></h3>
+              <p>Rating Rata-rata</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+          <!-- Tabs Navigation -->
+          <div class="tabs-container mb-4">
+            <ul class="nav nav-tabs" id="testimoniTabs" role="tablist">
+              <li class="nav-item">
+                <a class="nav-link active" id="pending-tab" data-toggle="tab" href="#pending" role="tab">
+                  Menunggu <span class="badge badge-warning ml-1"><%= pendingTestimonials.length %></span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" id="approved-tab" data-toggle="tab" href="#approved" role="tab">
+                  Disetujui <span class="badge badge-success ml-1"><%= approvedTestimonials.length %></span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Tabs Content -->
+          <div class="tab-content" id="testimoniTabsContent">
+            <!-- Pending Tab -->
+            <div class="tab-pane fade show active" id="pending" role="tabpanel">
+          <% if (messages.success) { %>
+            <div class="alert alert-success alert-dismissible fade show">
+              <%= messages.success %>
+              <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+          <% } %>
+          <% if (messages.error) { %>
+            <div class="alert alert-danger alert-dismissible fade show">
+              <%= messages.error %>
+              <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+          <% } %>
+
+          <% if (pendingTestimonials.length === 0) { %>
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <i class="fas fa-inbox"></i>
+              </div>
+              <h2>Tidak Ada Testimoni Menunggu</h2>
+              <p class="lead">
+                Tidak ada testimoni yang menunggu persetujuan saat ini.
+              </p>
+            </div>
+          <% } else { %>
+            <div class="card">
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Jamaah</th>
+                        <th>Rating</th>
+                        <th>Pesan</th>
+                        <th>Tanggal</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% pendingTestimonials.forEach((testi, index) => { %>
+                      <tr>
+                        <td><%= index + 1 %></td>
+                        <td>
+                          <div class="user-info">
+                            <div class="user-name"><%= testi.nama_lengkap %></div>
+                            <div class="user-location text-muted small">
+                              <i class="fas fa-map-marker-alt mr-1"></i>
+                              <%= testi.asal_kota || 'Tidak diketahui' %>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="rating-stars">
+                            <% for (let i = 1; i <= 5; i++) { %>
+                              <i class="fas fa-star <%= i <= testi.rating ? 'text-warning' : 'text-light' %>"></i>
+                            <% } %>
+                            <span class="rating-value ml-1"><%= testi.rating %></span>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="testimonial-message">
+                            <div class="message-content <%= testi.pesan.length > 100 ? 'truncated' : '' %>">
+                              <%= testi.pesan %>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="date-info">
+                            <div class="date-day"><%= new Date(testi.tanggal_kirim).toLocaleDateString('id-ID', { day: 'numeric' }) %></div>
+                            <div class="date-month text-muted small">
+                              <%= new Date(testi.tanggal_kirim).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }) %>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="action-buttons">
+                            <form action="/testimoni/<%= testi.id_testimoni %>/approve" method="POST" class="d-inline">
+<button type="submit" class="btn btn-success btn-sm btn-action" 
+        onclick="return confirmApprove(event, '<%= testi.nama_lengkap %>')">
+  <i class="fas fa-check"></i>
+</button>
+                            </form>
+                            
+                            <form action="/testimoni/<%= testi.id_testimoni %>/reject" method="POST" class="d-inline">
+<button type="submit" class="btn btn-danger btn-sm btn-action" 
+        onclick="return confirmReject(event, '<%= testi.nama_lengkap %>')">
+  <i class="fas fa-times"></i>
+</button>
+                            </form>
+                          </div>
+                        </td>
+                      </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        </div>
+
+             <!-- Approved Tab -->
+            <div class="tab-pane fade" id="approved" role="tabpanel">
+              <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center bg-light">
+                  <h4 class="mb-0">Testimoni Disetujui</h4>
+                  <div class="d-flex align-items-center">
+                    <span class="badge badge-success mr-2"><%= approvedTestimonials.length %> testimoni</span>
+<div class="dropdown per-page-dropdown">
+  <button class="btn btn-light btn-sm dropdown-toggle d-flex align-items-center" type="button" 
+          id="perPageDropdown" data-toggle="dropdown" aria-haspopup="true" 
+          aria-expanded="false">
+    <i class="fas fa-list-ol mr-2"></i>
+    <span class="per-page-value"><%= perPage %></span>
+  </button>
+  <div class="dropdown-menu dropdown-menu-right shadow" aria-labelledby="perPageDropdown">
+    <h6 class="dropdown-header">Items per page</h6>
+    <div class="dropdown-divider"></div>
+    <a class="dropdown-item <%= perPage == 5 ? 'active' : '' %>" 
+       href="?page=1&perPage=5#approved">
+      <i class="fas fa-check <%= perPage == 5 ? '' : 'invisible' %> mr-2"></i>5
+    </a>
+    <a class="dropdown-item <%= perPage == 10 ? 'active' : '' %>" 
+       href="?page=1&perPage=10#approved">
+      <i class="fas fa-check <%= perPage == 10 ? '' : 'invisible' %> mr-2"></i>10
+    </a>
+    <a class="dropdown-item <%= perPage == 20 ? 'active' : '' %>" 
+       href="?page=1&perPage=20#approved">
+      <i class="fas fa-check <%= perPage == 20 ? '' : 'invisible' %> mr-2"></i>20
+    </a>
+    <a class="dropdown-item <%= perPage == 50 ? 'active' : '' %>" 
+       href="?page=1&perPage=50#approved">
+      <i class="fas fa-check <%= perPage == 50 ? '' : 'invisible' %> mr-2"></i>50
+    </a>
+  </div>
+</div>
+                  </div>
+                </div>
+                <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Jamaah</th>
+                        <th>Rating</th>
+                        <th>Pesan</th>
+                        <th>Tanggal</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% approvedTestimonials.forEach((testi, index) => { %>
+                      <tr>
+                        <td><%= (currentPage - 1) * perPage + index + 1 %></td>
+                        <td>
+                          <div class="user-info">
+                            <div class="user-name"><%= testi.nama_lengkap %></div>
+                            <div class="user-location text-muted small">
+                              <i class="fas fa-map-marker-alt mr-1"></i>
+                              <%= testi.asal_kota || 'Tidak diketahui' %>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="rating-stars">
+                            <% for (let i = 1; i <= 5; i++) { %>
+                              <i class="fas fa-star <%= i <= testi.rating ? 'text-warning' : 'text-light' %>"></i>
+                            <% } %>
+                            <span class="rating-value ml-1"><%= testi.rating %></span>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="testimonial-message">
+                            <div class="message-content <%= testi.pesan.length > 100 ? 'truncated' : '' %>">
+                              <%= testi.pesan %>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="date-info">
+                            <div class="date-day"><%= new Date(testi.tanggal_kirim).toLocaleDateString('id-ID', { day: 'numeric' }) %></div>
+                            <div class="date-month text-muted small">
+                              <%= new Date(testi.tanggal_kirim).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }) %>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <form action="/testimoni/<%= testi.id_testimoni %>/delete" method="POST" class="d-inline">
+<button type="submit" class="btn btn-danger btn-sm btn-action" 
+        onclick="return confirmDelete(event, '<%= testi.nama_lengkap %>')">
+  <i class="fas fa-trash"></i>
+</button>
+                          </form>
+                        </td>
+                      </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+                
+                    <!-- Pagination -->
+                <% if (totalPages > 1) { %>
+                <div class="card-footer">
+                  <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center mb-0">
+                      <% if (currentPage > 1) { %>
+                        <li class="page-item">
+                          <a class="page-link" href="?page=<%= currentPage - 1 %>&perPage=<%= perPage %>#approved" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                          </a>
+                        </li>
+                      <% } %>
+                      
+                      <% const maxVisiblePages = 5;
+                         let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+                         let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+                         
+                         if (endPage - startPage + 1 < maxVisiblePages) {
+                           startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                         }
+                         
+                         if (startPage > 1) { %>
+                        <li class="page-item">
+                          <a class="page-link" href="?page=1&perPage=<%= perPage %>#approved">1</a>
+                        </li>
+                        <% if (startPage > 2) { %>
+                          <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                          </li>
+                        <% } %>
+                      <% } %>
+                      
+                      <% for (let i = startPage; i <= endPage; i++) { %>
+                        <li class="page-item <%= currentPage === i ? 'active' : '' %>">
+                          <a class="page-link" href="?page=<%= i %>&perPage=<%= perPage %>#approved"><%= i %></a>
+                        </li>
+                      <% } %>
+                      
+                      <% if (endPage < totalPages) { %>
+                        <% if (endPage < totalPages - 1) { %>
+                          <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                          </li>
+                        <% } %>
+                        <li class="page-item">
+                          <a class="page-link" href="?page=<%= totalPages %>&perPage=<%= perPage %>#approved"><%= totalPages %></a>
+                        </li>
+                      <% } %>
+                      
+                      <% if (currentPage < totalPages) { %>
+                        <li class="page-item">
+                          <a class="page-link" href="?page=<%= currentPage + 1 %>&perPage=<%= perPage %>#approved" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                          </a>
+                        </li>
+                      <% } %>
+                    </ul>
+                  </nav>
+                </div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+<style>
+  /* Stat Cards */
+  .stat-cards {
+    margin-bottom: 30px;
+  }
+  
+  .stat-card {
+    background: white;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+  }
+  
+  .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+  
+  .stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    color: white;
+    font-size: 20px;
+  }
+  
+  .stat-info h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  
+  .stat-info p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+  }
+  
+  .stat-icon.bg-primary { background-color: #6777ef !important; }
+  .stat-icon.bg-warning { background-color: #ffa426 !important; }
+  .stat-icon.bg-success { background-color: #47c363 !important; }
+  .stat-icon.bg-info { background-color: #17a2b8 !important; }
+  
+  /* Tabs */
+  .tabs-container {
+    margin-bottom: 20px;
+  }
+  
+  .nav-tabs {
+    border-bottom: 2px solid #e9ecef;
+  }
+  
+  .nav-tabs .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 600;
+    padding: 12px 20px;
+    transition: all 0.3s;
+  }
+  
+  .nav-tabs .nav-link:hover {
+    color: #6777ef;
+    border-color: transparent;
+  }
+  
+  .nav-tabs .nav-link.active {
+    color: #6777ef;
+    border-bottom: 2px solid #6777ef;
+    background-color: transparent;
+  }
+  
+  /* Table */
+  .table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    font-size: 0.9rem;
+  }
+  
+  .table thead th {
+    border-top: none;
+    border-bottom: 1px solid #e9ecef;
+    font-weight: 600;
+    padding: 12px 15px;
+    background-color: #f8f9fa;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    color: #6c757d;
+  }
+  
+  .table tbody tr {
+    transition: all 0.2s;
+  }
+  
+  .table tbody tr:hover {
+    background-color: rgba(103, 119, 239, 0.05);
+  }
+  
+  .table td {
+    padding: 15px;
+    vertical-align: middle;
+    border-top: 1px solid #e9ecef;
+  }
+  
+  /* User Info */
+  .user-info {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .user-name {
+    font-weight: 600;
+    color: #343a40;
+  }
+  
+  .user-location {
+    font-size: 0.8rem;
+  }
+  
+  /* Rating Stars */
+  .rating-stars {
+    display: flex;
+    align-items: center;
+  }
+  
+  .rating-stars .fa-star {
+    font-size: 0.9rem;
+  }
+  
+  .rating-value {
+    font-weight: 600;
+    color: #343a40;
+    font-size: 0.9rem;
+  }
+  
+  /* Testimonial Message */
+  .testimonial-message {
+    max-width: 400px;
+  }
+  
+  .message-content {
+    line-height: 1.5;
+    color: #495057;
+  }
+  
+  .message-content.truncated {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .message-content.truncated:hover {
+    color: #6777ef;
+  }
+  
+  /* Date Info */
+  .date-info {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .date-day {
+    font-weight: 600;
+    color: #343a40;
+  }
+  
+  .date-month {
+    font-size: 0.8rem;
+  }
+  
+  /* Action Buttons */
+  .action-buttons {
+    display: flex;
+    gap: 5px;
+  }
+  
+  .btn-action {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    padding: 0;
+  }
+  
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    margin: 20px 0;
+  }
+  
+  .empty-state-icon {
+    font-size: 3rem;
+    color: #adb5bd;
+    margin-bottom: 20px;
+  }
+  
+  .empty-state h2 {
+    color: #343a40;
+    margin-bottom: 10px;
+  }
+  
+  .empty-state .lead {
+    color: #6c757d;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  
+  /* Pagination */
+  .pagination {
+    margin: 0;
+  }
+  
+  .page-item.active .page-link {
+    background-color: #6777ef;
+    border-color: #6777ef;
+  }
+  
+  .page-link {
+    color: #6777ef;
+    border: none;
+    margin: 0 2px;
+    border-radius: 4px !important;
+    min-width: 36px;
+    text-align: center;
+  }
+  
+  .page-link:hover {
+    background-color: #f0f2ff;
+    color: #6777ef;
+  }
+  
+  /* Per Page Selector */
+  .per-page-selector {
+    width: 150px;
+  }
+  
+  .form-control-sm {
+    height: calc(1.5em + 0.5rem + 2px);
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  /* Per Page Dropdown */
+.per-page-dropdown .dropdown-toggle {
+  border-radius: 20px;
+  padding: 5px 15px;
+  font-size: 0.8rem;
+  border: 1px solid #dee2e6;
+  background: white;
+}
+
+.per-page-dropdown .dropdown-toggle:after {
+  margin-left: 5px;
+}
+
+.per-page-dropdown .dropdown-menu {
+  min-width: 120px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  border: none;
+  padding: 5px 0;
+}
+
+.per-page-dropdown .dropdown-item {
+  padding: 5px 15px;
+  font-size: 0.8rem;
+  color: #495057;
+}
+
+.per-page-dropdown .dropdown-item.active {
+  background-color: #f0f2ff;
+  color: #6777ef;
+  font-weight: 500;
+}
+
+.per-page-dropdown .dropdown-item:hover {
+  background-color: #f8f9fa;
+  color: #6777ef;
+}
+
+/* Loading State */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255,255,255,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.loading-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.spinner {
+  width: 3rem;
+  height: 3rem;
+}
+
+.per-page-dropdown .dropdown-toggle {
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  border: 1px solid #dee2e6;
+  background: white;
+  color: #495057;
+  transition: all 0.2s;
+}
+
+.per-page-dropdown .dropdown-toggle:hover {
+  background-color: #f8f9fa;
+}
+
+.per-page-dropdown .dropdown-menu {
+  min-width: 140px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  border: none;
+  padding: 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.per-page-dropdown .dropdown-header {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6c757d;
+  padding: 8px 16px;
+}
+
+.per-page-dropdown .dropdown-item {
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  color: #495057;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+.per-page-dropdown .dropdown-item:hover {
+  background-color: #f8f9fa;
+  color: #6777ef;
+}
+
+.per-page-dropdown .dropdown-item.active {
+  background-color: #f0f2ff;
+  color: #6777ef;
+  font-weight: 500;
+}
+
+.per-page-value {
+  min-width: 20px;
+  display: inline-block;
+  text-align: center;
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        // Initialize dropdowns
+        $('.dropdown-toggle').dropdown();
+        
+        // Handle tab switching
+        $('.nav-tabs a').click(function(e) {
+          e.preventDefault();
+          $(this).tab('show');
+          window.location.hash = this.hash;
+        });
+
+        // Activate tab based on URL hash
+        if (window.location.hash) {
+          const hash = window.location.hash;
+          $(`a[href="${hash}"]`).tab('show');
+        }
+
+        // Handle message expansion
+        $('.message-content.truncated').click(function() {
+          $(this).toggleClass('truncated');
+        });
+
+        // Handle navigation while maintaining active tab
+        $(document).on('click', 'a.page-link, .dropdown-item', function(e) {
+          const activeTab = $('.nav-tabs .nav-link.active').attr('href');
+          const href = $(this).attr('href');
+          
+          if (href && !href.includes('#')) {
+            e.preventDefault();
+            window.location.href = href + activeTab;
+          }
+        });
+
+        // Show loading overlay during page transitions
+        $(window).on('beforeunload', function() {
+          $('#loadingOverlay').addClass('active');
+        });
+      });
+
+
+
+
+
+
+
+
+
+      function confirmApprove(event, name) {
+  event.preventDefault();
+  const form = event.target.closest('form');
+  
+  Swal.fire({
+    title: `Setujui Testimoni?`,
+    html: `Anda akan menyetujui testimoni dari <b>${name}</b>. Testimoni ini akan ditampilkan di halaman depan.`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#28a745',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Ya, Setujui',
+    cancelButtonText: 'Batal'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      form.submit();
+    }
+  });
+  
+  return false;
+}
+
+// Confirmation for rejecting testimonial
+function confirmReject(event, name) {
+  event.preventDefault();
+  const form = event.target.closest('form');
+  
+  Swal.fire({
+    title: `Tolak Testimoni?`,
+    html: `Anda akan menolak testimoni dari <b>${name}</b>. Testimoni ini akan dihapus secara permanen.`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#dc3545',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Ya, Tolak',
+    cancelButtonText: 'Batal',
+    reverseButtons: true
+  }).then((result) => {
+    if (result.isConfirmed) {
+      form.submit();
+    }
+  });
+  
+  return false;
+}
+
+// Confirmation for deleting testimonial
+function confirmDelete(event, name) {
+  event.preventDefault();
+  const form = event.target.closest('form');
+  
+  Swal.fire({
+    title: `Hapus Testimoni?`,
+    html: `Anda akan menghapus testimoni dari <b>${name}</b>. Aksi ini tidak dapat dibatalkan.`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#dc3545',
+    cancelButtonColor: '#6c757d',
+    confirmButtonText: 'Ya, Hapus',
+    cancelButtonText: 'Batal',
+    reverseButtons: true
+  }).then((result) => {
+    if (result.isConfirmed) {
+      form.submit();
+    }
+  });
+  
+  return false;
+}
+
+// Show success/error messages with SweetAlert
+<% if (messages.success) { %>
+Swal.fire({
+  icon: 'success',
+  title: 'Berhasil',
+  text: '<%= messages.success %>',
+  toast: true,
+  position: 'top-end',
+  showConfirmButton: false,
+  timer: 3000,
+  timerProgressBar: true
+});
+<% } %>
+
+<% if (messages.error) { %>
+Swal.fire({
+  icon: 'error',
+  title: 'Gagal',
+  text: '<%= messages.error %>',
+  toast: true,
+  position: 'top-end',
+  showConfirmButton: false,
+  timer: 3000,
+  timerProgressBar: true
+});
+<% } %>
+    </script>
+  </div>
+</body>

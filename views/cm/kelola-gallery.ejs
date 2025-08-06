@@ -2,809 +2,971 @@
   <div id="app">
     <div class="main-wrapper main-wrapper-1">
       <%- include('../partials/navbar') %>
-      <%- include('../partials/sidebar_cm.ejs') %>
+      <%- include('../partials/sidebar_cm') %>
 
       <div class="main-content">
-        <section class="section"> 
-
-          <div class="section-header">
-            <h1>Kelola Gallery</h1>
-            <div class="section-header-breadcrumb">
-              <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
-              <div class="breadcrumb-item">Gallery</div>
-            </div>
-          </div>
-
-        <div class="section-body">
-        <!-- Flash Messages -->
-        <% if (success.length > 0) { %>
-          <div class="alert alert-success alert-dismissible show fade">
-            <div class="alert-body">
-              <button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-              </button>
-              <%= success %>
-            </div>
-          </div>
-        <% } %>
-        
-        <% if (error.length > 0) { %>
-          <div class="alert alert-danger alert-dismissible show fade">
-            <div class="alert-body">
-              <button type="button" class="close" data-bs-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-              </button>
-              <%= error %>
-            </div>
-          </div>
-        <% } %>
-
-        <!-- Upload Form -->
-        <div class="card">
-          <div class="card-header">
-            <h4>Upload Gambar Baru</h4>
-          </div>
-          <div class="card-body">
-            <form id="uploadForm" action="/gallery/add" method="POST" enctype="multipart/form-data">
-              <div class="form-group">
-                <label>Pilih Gambar (Drag & Drop atau Klik)</label>
-                <div class="dropzone-uploader" id="dropzone">
-                  <div class="dz-message">
-                    <i class="fas fa-cloud-upload-alt fa-3x"></i>
-                    <p>Seret gambar kesini atau klik untuk memilih</p>
-                    <small>Maksimal 5 gambar sekaligus (JPEG/PNG, max 10MB per gambar)</small>
-                  </div>
-                  <input type="file" name="gambar" id="fileInput" multiple accept="image/*" style="display: none;">
-                </div>
-                <div id="filePreview" class="preview-container mt-3"></div>
+        <section class="section">
+          <div class="container-fluid">
+            <div class="section-header" style="border-radius: 5px;">
+              <h1>Kelola Gallery</h1>
+              <div class="section-header-breadcrumb">
+                <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
+                <div class="breadcrumb-item">Gallery</div>
               </div>
-              
-              <div class="form-row">
-                <div class="form-group col-md-6">
-                  <label>Kategori</label>
-                  <select name="kategori" class="form-control" required id="categorySelect">
-                    <option value="">-- Pilih Kategori --</option>
-                    <% kategoriOptions.forEach(kategori => { %>
-                      <option value="<%= kategori %>">
-                        <%= kategori.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') %>
-                      </option>
-                    <% }); %>
-                  </select>
-                </div>
-                <div class="form-group col-md-6">
-                  <label>Orientasi</label>
-                  <select name="orientasi" class="form-control" required>
-                    <option value="">-- Pilih Orientasi --</option>
-                    <option value="landscape">Landscape</option>
-                    <option value="portrait">Portrait</option>
-                  </select>
-                </div>
-              </div>
-              
-              <button type="submit" class="btn btn-primary">
-                <i class="fas fa-upload"></i> Upload Semua Gambar
-              </button>
-            </form>
+            </div>
           </div>
-        </div>
 
-        <!-- Gallery Navigation -->
-        <div class="card">
-          <div class="card-header">
-            <h4>Daftar Gallery</h4>
-              <div class="card-header-action d-flex align-items-center" style="gap: 10px;">
-                <!-- Tombol hapus di kiri -->
-                <div class="multi-delete-container mb-0">
-                  <button id="multiDeleteBtn" class="btn btn-danger" disabled>
-                  <i class="fas fa-trash"></i> Hapus yang Dipilih ( <span id="selectedCount">0</span> )
+          <!-- Tab Navigation -->
+          <div class="row mb-4">
+            <div class="col-md-12">
+            <!-- Ganti bagian tab navigation dengan ini -->
+            <ul class="nav nav-tabs" id="galleryTabs" role="tablist">
+              <li class="nav-item">
+                <a class="nav-link <%= jenis === 'umroh' ? 'active' : '' %>" 
+                  href="/gallery?jenis=umroh"
+                  aria-selected="<%= jenis === 'umroh' ? 'true' : 'false' %>"
+                  style="<%= jenis === 'umroh' ? 'box-shadow: 0 -2px 8px rgba(30, 30, 30, 0.1); transform: translateY(-2px);' : '' %>">
+                  <i class="fas fa-kaaba"></i> Gallery Umroh
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link <%= jenis === 'haji' ? 'active' : '' %>" 
+                  href="/gallery?jenis=haji"
+                  aria-selected="<%= jenis === 'haji' ? 'true' : 'false' %>"
+                  style="<%= jenis === 'haji' ? 'box-shadow: 0 -2px 8px rgba(30, 30, 30, 0.3); transform: translateY(-2px);' : '' %>">
+                  <i class="fas fa-mosque"></i> Gallery Haji
+                </a>
+              </li>
+            </ul>
+            </div>
+          </div>
+
+          <div class="section-body" style="margin: 0 20px;">
+            <% if (messages.success) { %>
+              <div class="alert alert-success alert-dismissible show fade">
+                <div class="alert-body">
+                  <button class="close" data-dismiss="alert">
+                    <span>×</span>
                   </button>
+                  <%= messages.success %>
                 </div>
+              </div>
+            <% } %>
 
-                <!-- Dropdown di kanan -->
-                <div class="form-group mb-0" style="margin-left: auto;">
-                  <select class="form-control" id="folderFilter">
-                    <option value="all">Semua Kategori</option>
-                    <% kategoriOptions.forEach(kategori => { %>
-                      <option value="<%= kategori %>">
-                        <%= kategori.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') %>
-                      </option>
-                    <% }); %>
-                  </select>
+            <% if (messages.error) { %>
+              <div class="alert alert-danger alert-dismissible show fade">
+                <div class="alert-body">
+                  <button class="close" data-dismiss="alert">
+                    <span>×</span>
+                  </button>
+                  <%= messages.error %>
                 </div>
               </div>
-          </div>
-          <div class="card-body">
-            <% if (gallery.length === 0) { %>
-              <div class="empty-state">
-                <i class="fas fa-images fa-4x"></i>
-                <h2>Belum Ada Gambar</h2>
-                <p>Upload gambar pertama Anda untuk memulai gallery</p>
+            <% } %>
+
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <h4 style="font-weight: 600; color: #2d3748;">Daftar Folder <%= jenis === 'haji' ? 'Haji' : 'Umroh' %></h4>
+                <p class="text-muted" style="font-size: 14px;">Kelola folder dan gambar perjalanan <%= jenis === 'haji' ? 'Haji' : 'Umroh' %></p>
               </div>
-            <% } else { %>
-              
-              <!-- Folder Navigation -->
-              <div class="folder-navigation mb-4">
-                <div class="folder-tabs">
-                  <a href="#" class="folder-tab active" data-folder="all">Semua</a>
-                  <% [...new Set(gallery.map(g => g.kategori))].forEach(kategori => { %>
-                    <a href="#" class="folder-tab" data-folder="<%= kategori %>">
-                      <%= kategori.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') %>
-                    </a>
-                  <% }); %>
-                </div>
-              </div>
-              </div>
-              
-              <!-- Gallery Grid -->
-            <div class="gallery-grid">
-              <% gallery.forEach(item => { %>
-                <!-- Pastikan container tombol seperti ini -->
-                <div class="gallery-item" data-category="<%= item.kategori %>">
-                  <div class="gallery-thumbnail">
-                    <!-- Tambahkan checkbox ini -->
-                    <div class="gallery-checkbox">
-                      <input type="checkbox" class="gallery-checkbox-input" value="<%= item.id_gallery %>">
+              <div class="col-md-6 text-right">
+                <div class="d-flex justify-content-end align-items-center">
+                  <!-- Filter Tahun -->
+                  <div class="dropdown mr-2">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="yearFilterDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius: 8px; padding: 8px 16px;">
+                      <i class="fas fa-filter mr-2"></i>
+                      <%= selectedYear ? 'Tahun: ' + selectedYear : 'Filter Tahun' %>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="yearFilterDropdown">
+                      <a class="dropdown-item <%= !selectedYear ? 'active' : '' %>" href="/gallery?jenis=<%= jenis %>">Semua Tahun</a>
+                      <% years.forEach(y => { %>
+                        <a class="dropdown-item <%= selectedYear == y.year ? 'active' : '' %>" href="/gallery?jenis=<%= jenis %>&year=<%= y.year %>"><%= y.year %></a>
+                      <% }); %>
                     </div>
-                    <img src="<%= item.gambar %>" alt="<%= item.kategori %>" 
-                        onerror="this.onerror=null;this.src='/img/image-not-found.png';">
-                    <div class="gallery-actions">
-                      <a href="<%= item.gambar %>" class="btn btn-icon btn-primary" target="_blank" title="Lihat">
-                        <i class="fas fa-expand"></i>
+                  </div>
+                  
+                  <!-- Sorting -->
+                  <div class="dropdown mr-2">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="sortDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius: 8px; padding: 8px 16px;">
+                      <i class="fas fa-sort mr-2"></i>
+                      <%= sortBy === 'tanggal_berangkat' ? 'Sortir: Tanggal' : 'Sortir: Nama' %>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="sortDropdown">
+                      <a class="dropdown-item <%= sortBy === 'tanggal_berangkat' && order === 'DESC' ? 'active' : '' %>" 
+                         href="/gallery?jenis=<%= jenis %><%= selectedYear ? '&year=' + selectedYear : '' %>&sortBy=tanggal_berangkat&order=DESC">
+                        <i class="fas fa-sort-amount-down mr-2"></i> Tanggal (Terbaru)
+                      </a>
+                      <a class="dropdown-item <%= sortBy === 'tanggal_berangkat' && order === 'ASC' ? 'active' : '' %>" 
+                         href="/gallery?jenis=<%= jenis %><%= selectedYear ? '&year=' + selectedYear : '' %>&sortBy=tanggal_berangkat&order=ASC">
+                        <i class="fas fa-sort-amount-up mr-2"></i> Tanggal (Terlama)
+                      </a>
+                      <a class="dropdown-item <%= sortBy === 'nama_folder' && order === 'ASC' ? 'active' : '' %>" 
+                         href="/gallery?jenis=<%= jenis %><%= selectedYear ? '&year=' + selectedYear : '' %>&sortBy=nama_folder&order=ASC">
+                        <i class="fas fa-sort-alpha-down mr-2"></i> Nama (A-Z)
+                      </a>
+                      <a class="dropdown-item <%= sortBy === 'nama_folder' && order === 'DESC' ? 'active' : '' %>" 
+                         href="/gallery?jenis=<%= jenis %><%= selectedYear ? '&year=' + selectedYear : '' %>&sortBy=nama_folder&order=DESC">
+                        <i class="fas fa-sort-alpha-up mr-2"></i> Nama (Z-A)
                       </a>
                     </div>
                   </div>
-                  <div class="gallery-info">
-                    <div class="gallery-meta">
-                      <span class="gallery-date">
-                        <i class="fas fa-<%= item.orientasi === 'landscape' ? 'arrows-alt-h' : 'arrows-alt-v' %>"></i>
-                        <i class="far fa-calendar-alt"></i> 
-                        <%= item.tanggal_upload %>
-                      </span>
+                  
+                  <!-- Tombol Tambah Folder -->
+<a href="#" 
+   class="btn btn-<%= jenis === 'haji' ? 'success' : 'primary' %> <%= jenis === 'haji' ? 'btn-haji-custom' : '' %>" 
+   data-toggle="modal" 
+   data-target="#addFolderModal" 
+   style="<%= jenis === 'haji' ? 'background-color: #28a745; border-color: #28a745; color: white;' : '' %> border-radius: 8px; padding: 10px 20px; font-weight: 500; box-shadow: 0 4px 12px rgba(67, 97, 238, 0.25);">
+  <i class="fas fa-folder-plus"></i> Tambah Folder
+</a>
+                </div>
+              </div>
+            </div>
+
+            <% if (folders.length === 0) { %>
+              <div class="empty-state" style="background: white; border-radius: 12px; padding: 40px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin: 20px 0;">
+                <div style="background: #f0f4f9; width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                  <i class="fas fa-folder-open fa-2x" style="color: <%= jenis === 'haji' ? '#28a745' : '#6777ef' %>;"></i>
+                </div>
+                <h3 style="font-weight: 600; color: #2d3748; margin-bottom: 10px;">Belum Ada Folder <%= jenis === 'haji' ? 'Haji' : 'Umroh' %></h3>
+                <p style="color: #718096; max-width: 400px; margin: 0 auto 20px;">Mulai dengan membuat folder gallery baru untuk mengorganisir gambar perjalanan <%= jenis === 'haji' ? 'Haji' : 'Umroh' %></p>
+                <a href="#" data-toggle="modal" data-target="#addFolderModal" class="btn btn-<%= jenis === 'haji' ? 'success' : 'primary' %>" style="border-radius: 8px; padding: 10px 24px; font-weight: 500;">
+                  <i class="fas fa-plus"></i> Buat Folder Pertama
+                </a>
+              </div>
+            <% } else { %>
+<!-- Replace the accordion section in your kelola-gallery.ejs with this improved version -->
+<div class="accordion gallery-accordion" id="galleryAccordion">
+  <% 
+    const groupedFolders = {};
+    const sortMonths = (months) => {
+      const monthOrder = {
+        'Januari': 1, 'Februari': 2, 'Maret': 3, 'April': 4, 
+        'Mei': 5, 'Juni': 6, 'Juli': 7, 'Agustus': 8, 
+        'September': 9, 'Oktober': 10, 'November': 11, 'Desember': 12
+      };
+      return months.sort((a, b) => monthOrder[a] - monthOrder[b]);
+    };
+
+    if (jenis === 'haji') {
+      // Grouping untuk Haji (hanya berdasarkan tahun)
+      folders.forEach(folder => {
+        const year = new Date(folder.tanggal_berangkat).getFullYear();
+        if (!groupedFolders[year]) {
+          groupedFolders[year] = [];
+        }
+        groupedFolders[year].push(folder);
+      });
+    } else {
+      // Grouping untuk Umroh (tahun dan bulan)
+      folders.forEach(folder => {
+        const date = new Date(folder.tanggal_berangkat);
+        const year = date.getFullYear();
+        const month = date.toLocaleString('id-ID', { month: 'long' });
+        
+        if (!groupedFolders[year]) {
+          groupedFolders[year] = {
+            months: {},
+            count: 0
+          };
+        }
+        
+        if (!groupedFolders[year].months[month]) {
+          groupedFolders[year].months[month] = [];
+        }
+        
+        groupedFolders[year].months[month].push(folder);
+        groupedFolders[year].count++;
+      });
+    }
+
+    const sortedYears = Object.keys(groupedFolders).sort((a, b) => b - a);
+  %>
+
+  <% if (jenis === 'haji') { %>
+    <!-- TAMPILAN KHUSUS UNTUK HAJI (same as before) -->
+    <div class="row">
+      <% folders.forEach(folder => { %>
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 mb-4">
+          <div class="folder-card" style="position: relative; transition: all 0.3s ease; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; height: 100%; display: flex; flex-direction: column;">
+            <!-- Judul Folder (seperti card header) -->
+            <div style="background: linear-gradient(135deg, #28a745 0%, #218838 100%); padding: 15px; text-align: center;">
+              <h5 style="margin: 0; color: white; font-weight: 600; font-size: 16px;">
+                <i class="fas fa-mosque mr-2"></i>
+                <%= folder.nama_folder %>
+              </h5>
+            </div>
+            
+            <div class="folder-badge" style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.6); color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; z-index: 2;">
+              <i class="fas fa-images"></i> <%= folder.jumlah_gambar || 0 %>
+            </div>
+            
+            <a href="/gallery/folder/<%= folder.id_folder %>" class="folder-link" style="text-decoration: none;">
+              <div class="folder-thumbnail" style="position: relative; padding-top: 60%; overflow: hidden; border-radius: 0; background-color: #f5f7fa;">
+                <% if (folder.thumbnail) { %>
+                  <img src="<%= folder.thumbnail %>" alt="<%= folder.nama_folder %>" 
+                      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;"
+                      onerror="this.onerror=null;this.src='/images/default.png';">
+                <% } else { %>
+                  <img src="/images/default.png" alt="<%= folder.nama_folder %>" 
+                      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;">
+                <% } %>
+                <div class="folder-overlay" style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%); height: 50%;"></div>
+              </div>
+              
+              <div class="folder-body" style="padding: 16px; background: white; border-radius: 0 0 8px 8px;">
+                <div class="folder-meta-container" style="margin-top: 12px;">
+                  <div class="folder-meta-item" style="display: flex; align-items: center; margin-bottom: 8px;">
+                    <div style="background: #f0f4f9; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0;">
+                      <i class="far fa-calendar-alt" style="color: #006117; font-size: 12px;"></i>
                     </div>
+                    <div>
+                      <div style="font-size: 12px; color: #718096; margin-bottom: 2px;">Keberangkatan</div>
+                      <div style="font-size: 13px; font-weight: 500; color: #2d3748;">
+                        <%= new Date(folder.tanggal_berangkat).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+            
+            <div class="folder-footer" style="padding: 12px 16px; background: #f8fafc; border-top: 1px solid #edf2f7; border-radius: 0 0 8px 8px;">
+              <button class="btn btn-sm btn-block delete-folder-btn" 
+                      data-id="<%= folder.id_folder %>"
+                      style="background: white; color: #e74c3c; border: 1px solid #e74c3c; border-radius: 6px; padding: 8px; font-weight: 500; transition: all 0.2s;">
+                <i class="fas fa-trash"></i> Hapus Folder
+              </button>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <!-- IMPROVED TAMPILAN UNTUK UMROH -->
+    <% sortedYears.forEach((year, yearIndex) => { %>
+      <div class="card year-card mb-4" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+        <div class="card-header" id="headingYear<%= yearIndex %>" style="background: linear-gradient(135deg, #6777ef 0%, #5a67d8 100%); padding: 0; border-bottom: none;">
+          <button class="btn btn-link year-header w-100 text-left d-flex justify-content-between align-items-center" 
+                  type="button" 
+                  style="padding: 18px 25px; text-decoration: none; color: white; font-weight: 700; font-size: 1.1rem; cursor: default;">
+            <div class="d-flex align-items-center">
+              <i class="fas fa-calendar-alt mr-3" style="font-size: 1.5rem;"></i>
+              <span>UMROH TAHUN <%= year %></span>
+            </div>
+            <div class="d-flex align-items-center">
+              <span class="badge badge-light mr-3" style="font-size: 14px; padding: 6px 12px; border-radius: 20px; background-color: rgba(255,255,255,0.2); color: white;">
+                <%= groupedFolders[year].count %> FOLDER
+              </span>
+            </div>
+          </button>
+        </div>
+        
+        <div id="collapseYear<%= yearIndex %>" class="show">
+          <div class="card-body" style="padding: 0; background-color: #ffffff;">
+            <% 
+              const months = Object.keys(groupedFolders[year].months);
+              const sortedMonths = sortMonths(months);
+            %>
+            
+            <!-- Tab untuk bulan-bulan -->
+            <div class="month-tabs-container" style="background: #f8f9fa; padding: 10px 15px; border-bottom: 1px solid #e2e8f0;">
+              <div class="d-flex flex-wrap">
+                <% sortedMonths.forEach((month, monthIndex) => { %>
+                  <button class="month-tab-btn <%= monthIndex === 0 ? 'active' : '' %>" 
+                          data-target="month<%= yearIndex %>-<%= monthIndex %>"
+                          style="border: none; background: <%= monthIndex === 0 ? '#6777ef' : 'transparent' %>; 
+                                 color: <%= monthIndex === 0 ? 'white' : '#4a5568' %>; 
+                                 padding: 8px 15px; margin-right: 5px; border-radius: 6px;
+                                 font-weight: 500; transition: all 0.2s;">
+                    <%= month.toUpperCase() %>
+                  </button>
+                <% }); %>
+              </div>
+            </div>
+            
+            <!-- Konten untuk setiap bulan -->
+            <div class="month-contents-container" style="padding: 20px;">
+              <% sortedMonths.forEach((month, monthIndex) => { %>
+                <div class="month-content <%= monthIndex === 0 ? 'active' : 'd-none' %>" 
+                     id="month<%= yearIndex %>-<%= monthIndex %>">
+                  <div class="row">
+                    <% groupedFolders[year].months[month].forEach(folder => { %>
+                      <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 mb-4">
+                        <div class="folder-card" style="position: relative; transition: all 0.3s ease; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; height: 100%; display: flex; flex-direction: column;">
+                          <div class="folder-badge" style="position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.6); color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; z-index: 2;">
+                            <i class="fas fa-images"></i> <%= folder.jumlah_gambar || 0 %>
+                          </div>
+                          
+                          <a href="/gallery/folder/<%= folder.id_folder %>" class="folder-link" style="text-decoration: none;">
+                            <div class="folder-thumbnail" style="position: relative; padding-top: 60%; overflow: hidden; border-radius: 8px 8px 0 0; background-color: #f5f7fa;">
+                              <% if (folder.thumbnail) { %>
+                                <img src="<%= folder.thumbnail %>" alt="<%= folder.nama_folder %>" 
+                                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;"
+                                    onerror="this.onerror=null;this.src='/images/default.png';">
+                              <% } else { %>
+                                <img src="/images/default.png" alt="<%= folder.nama_folder %>" 
+                                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;">
+                              <% } %>
+                              <div class="folder-overlay" style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%); height: 50%;"></div>
+                            </div>
+                            
+                            <div class="folder-body" style="padding: 16px; background: white; border-radius: 0 0 8px 8px;">
+                              <h5 class="folder-title" style="font-size: 16px; font-weight: 600; color: #2d3748; margin-bottom: 12px; line-height: 1.4; height: 44px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                <%= folder.nama_folder %>
+                              </h5>
+                              
+                              <div class="folder-meta-container" style="margin-top: 12px;">
+                                <div class="folder-meta-item" style="display: flex; align-items: center; margin-bottom: 8px;">
+                                  <div style="background: #f0f4f9; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0;">
+                                    <i class="far fa-calendar-alt" style="color: #6777ef; font-size: 12px;"></i>
+                                  </div>
+                                  <div>
+                                    <div style="font-size: 12px; color: #718096; margin-bottom: 2px;">Keberangkatan</div>
+                                    <div style="font-size: 13px; font-weight: 500; color: #2d3748;">
+                                      <%= new Date(folder.tanggal_berangkat).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) %>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </a>
+                          
+                          <div class="folder-footer" style="padding: 12px 16px; background: #f8fafc; border-top: 1px solid #edf2f7; border-radius: 0 0 8px 8px;">
+                            <button class="btn btn-sm btn-block delete-folder-btn" 
+                                    data-id="<%= folder.id_folder %>"
+                                    style="background: white; color: #e74c3c; border: 1px solid #e74c3c; border-radius: 6px; padding: 8px; font-weight: 500; transition: all 0.2s;">
+                              <i class="fas fa-trash"></i> Hapus Folder
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    <% }); %>
                   </div>
                 </div>
               <% }); %>
             </div>
-            <% } %>
           </div>
         </div>
+      </div>
+    <% }); %>
+  <% } %>
+</div>
+            <% } %>
+          </div>
         </section>
       </div>
 
+      <!-- Modal Tambah Folder -->
+      <div class="modal fade" id="addFolderModal" tabindex="-1" role="dialog" aria-labelledby="addFolderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+          <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+            <div class="modal-header" style="background: linear-gradient(135deg, <%= jenis === 'haji' ? '#28a745' : '#6777ef' %> 0%, <%= jenis === 'haji' ? '#218838' : '#5a67d8' %> 100%); color: white; border-bottom: none; padding: 20px 25px;">
+              <h5 class="modal-title" id="addFolderModalLabel" style="font-weight: 600;">
+                <i class="fas fa-folder-plus mr-2"></i> Tambah Folder <%= jenis === 'haji' ? 'Haji' : 'Umroh' %>
+              </h5>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: white; opacity: 0.8;">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+            <form id="folderForm" method="POST" action="/gallery/folder/add">
+              <input type="hidden" name="jenis" value="<%= jenis %>">
+              <div class="modal-body" style="padding: 25px;">
+                <div class="form-group">
+                  <label style="font-weight: 500; color: #2d3748; margin-bottom: 8px;">Nama Folder</label>
+                  <input type="text" name="nama_folder" class="form-control" required autocomplete="off"
+                         style="border-radius: 8px; padding: 12px 15px; border: 1px solid #e2e8f0; transition: all 0.3s;"
+                         placeholder="Contoh: <%= jenis === 'haji' ? 'HAJI 2025' : 'PROGRAM 16 HARI' %>">
+                  <small class="text-muted" style="font-size: 12px;">Gunakan nama yang deskriptif untuk memudahkan pencarian</small>
+                </div>
+                <div class="form-group mt-4">
+                  <label style="font-weight: 500; color: #2d3748; margin-bottom: 8px;">Tanggal Keberangkatan</label>
+                  <input type="date" name="tanggal_berangkat" class="form-control" required
+                         style="border-radius: 8px; padding: 12px 15px; border: 1px solid #e2e8f0;">
+                </div>
+              </div>
+              <div class="modal-footer" style="border-top: none; padding: 20px 25px; background: #f8fafc;">
+                <button type="button" class="btn btn-light" data-dismiss="modal" 
+                        style="border-radius: 8px; padding: 10px 20px; font-weight: 500; border: 1px solid #e2e8f0;">
+                  Batal
+                </button>
+                <button type="submit" class="btn btn-<%= jenis === 'haji' ? 'success' : 'primary' %>"
+                        style="border-radius: 8px; padding: 10px 20px; font-weight: 500; box-shadow: 0 4px 12px rgba(<%= jenis === 'haji' ? '40, 167, 69' : '67, 97, 238' %>, 0.25);">
+                  <i class="fas fa-save mr-2"></i> Simpan Folder
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
 
+      <%- include('../partials/footer') %>
+    </div>
+  </div>
 
+  <!-- Include SweetAlert2 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <!-- Include SweetAlert2 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+  <style>
 
-
-
-
-
-
-
-    <style>
-
-    /* -------------------------- */
-    /* 1. Checkbox Styling        */
-    /* -------------------------- */
-    .gallery-checkbox {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 10;
-      background: rgba(255,255,255,0.8);
-      width: 24px;
-      height: 24px;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-
-    .gallery-item:hover .gallery-checkbox {
-      opacity: 1;
-    }
-
-    .gallery-checkbox-input {
-      width: 18px;
-      height: 18px;
-      cursor: pointer;
-      margin: 0;
-    }
-
-    .gallery-item:hover .gallery-checkbox-input,
-    .gallery-checkbox-input:checked {
-      opacity: 1;
-    }
-
-    /* -------------------------- */
-    /* 2. Multi Delete Container  */
-    /* -------------------------- */
-    .multi-delete-container {
-      display: flex;
-      justify-content: flex-end;
-      padding: 10px;
-      border-radius: 8px;
+    
+    /* Style untuk accordion */
+    .gallery-accordion .card {
       margin-bottom: 15px;
-      transition: all 0.3s;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
     }
 
-    #multiDeleteBtn {
+    /* Tambahkan di bagian style */
+    .gallery-accordion .collapse:not(.show) {
       display: none;
-      align-items: center;
-      padding: 8px 15px;
-      font-size: 14px;
-      transition: all 0.3s;
+    }
+    
+    .year-header, .month-header {
+      transition: all 0.2s ease;
     }
 
-    #multiDeleteBtn:not([disabled]) {
-      display: inline-flex;
-      animation: pulse 2s infinite;
-      background-color: #dc3545;
-      border-color: #dc3545;
-    }
+    .year-header:hover {
+  background-color: inherit !important;
+}
+.year-header:focus {
+  background-color: inherit !important;
+  box-shadow: none !important;
+}
 
-    #multiDeleteBtn:hover {
-      background-color: #bb2d3b;
-      border-color: #b02a37;
+    
+    .year-header[aria-expanded="true"] .fa-chevron-down,
+    .month-header[aria-expanded="true"] .fa-chevron-down {
+      transform: rotate(180deg);
     }
+    
+/* === FIX SPACING HEADER BULAN === */
+.month-card .card-header {
+  padding: 0 !important; /* buang padding card header */
+  background-color: #f8fafc !important;
+}
 
-    #multiDeleteBtn i {
-      margin-right: 6px;
-    }
+.month-header {
+  padding: 15px 15px 15px 25px !important; /* top right bottom left */
+  text-align: left;
+}
 
-    #multiDeleteBtn span#selectedCount {
-      margin: 0;
-      padding: 0;
-      font-weight: bold;
-      display: inline-block;
-      min-width: 16px;
-      text-align: center;
-    }
 
-    @keyframes pulse {
-      0% {
-        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
-      }
-      70% {
-        box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
-      }
-      100% {
-        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
-      }
-    }
+/* Hapus juga hover yg ganti background biar nggak aneh */
+.month-header:hover,
+.month-header:focus {
+  background-color: #e8f4ff !important; /* warna sama aja */
+  box-shadow: none !important;
+}
 
-    /* -------------------------- */
-    /* 3. Dropzone Upload         */
-    /* -------------------------- */
-    .dropzone-uploader {
-      border: 2px dashed #6777ef;
-      border-radius: 8px;
-      padding: 30px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.3s;
-      background: #f8f9fa;
-    }
+/* Biar tombol nggak nempel banget ke border kanan */
+.month-header .badge,
+.month-header i.fas.fa-chevron-down {
+  margin-right: 5px;
+}
 
-    .dropzone-uploader:hover {
-      background: #f1f3ff;
-      border-color: #4e5bed;
-    }
+  .btn-haji-custom:hover {
+    background-color: #218838 !important;
+    border-color: #1e7e34 !important;
+  }
 
-    .dropzone-uploader .dz-message {
-      color: #6777ef;
-    }
-
-    .dropzone-uploader .dz-message i {
-      margin-bottom: 15px;
-    }
-
-    /* -------------------------- */
-    /* 4. Preview Container       */
-    /* -------------------------- */
-    .preview-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .preview-item {
-      position: relative;
-      width: 120px;
-      height: 120px;
-      border-radius: 8px;
+    
+    /* Style untuk folder card */
+    .folder-card {
+      transition: all 0.3s ease;
+      border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    }
-
-    .preview-item img {
-      width: 100%;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      border: 1px solid #e2e8f0;
       height: 100%;
-      object-fit: cover;
-    }
-
-    .preview-item .remove-btn {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 25px;
-      height: 25px;
-      background: #ff5252;
-      color: white;
-      border-radius: 50%;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 12px;
+      flex-direction: column;
+    }
+    
+    .folder-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      border-color: #c3dafe;
     }
 
-    /* -------------------------- */
-    /* 5. Folder Navigation       */
-    /* -------------------------- */
-    .folder-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      border-bottom: 1px solid #eee;
-      padding-bottom: 10px;
-    }
-
-    .folder-tab {
-      padding: 8px 15px;
-      border-radius: 20px;
-      background: #f0f0f0;
-      color: #495057;
-      text-decoration: none;
-      font-size: 14px;
-      transition: all 0.3s;
-    }
-
-    .folder-tab:hover,
-    .folder-tab.active {
-      background: #6777ef;
-      color: white;
-    }
-
-    /* -------------------------- */
-    /* 6. Gallery Grid            */
-    /* -------------------------- */
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 20px;
-    }
-
-    .gallery-item {
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-      transition: all 0.3s;
-      background: white;
-    }
-
-    .gallery-item:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-
-    /* -------------------------- */
-    /* 7. Gallery Thumbnail       */
-    /* -------------------------- */
-    .gallery-thumbnail {
+    .folder-thumbnail {
       position: relative;
-      padding-top: 75%;
+      padding-top: 60%;
       overflow: hidden;
+      background-color: #f5f7fa;
     }
 
-    .gallery-thumbnail img {
+    .folder-thumbnail img {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.5s;
+      transition: transform 0.3s ease;
     }
 
-    .gallery-item:hover .gallery-thumbnail img {
+    .folder-card:hover .folder-thumbnail img {
       transform: scale(1.05);
     }
-
-    /* -------------------------- */
-    /* 8. Gallery Actions         */
-    /* -------------------------- */
-    .gallery-actions {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      display: flex;
-      gap: 5px;
-      opacity: 0;
-      transition: opacity 0.3s;
+    
+    /* Style untuk tombol di SweetAlert */
+    .swal-confirm-btn {
+      padding: 10px 20px !important;
+      border-radius: 8px !important;
+      background: #e74c3c !important;
+      font-weight: 500 !important;
+      font-size: 14px !important;
+      border: none !important;
+      margin: 0 5px !important;
+    }
+    
+    .swal-cancel-btn {
+      padding: 10px 20px !important;
+      border-radius: 8px !important;
+      background: white !important;
+      font-weight: 500 !important;
+      font-size: 14px !important;
+      border: 1px solid #e2e8f0 !important;
+      color: #4a5568 !important;
+      margin: 0 5px !important;
     }
 
-    .gallery-item:hover .gallery-actions {
-      opacity: 1;
+    /* Animasi */
+    .transition-transform {
+      transition: transform 0.2s ease;
     }
 
-    .gallery-actions .btn {
-      width: 30px;
-      height: 30px;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-    }
-
-    /* -------------------------- */
-    /* 9. Gallery Info & Meta     */
-    /* -------------------------- */
-    .gallery-info {
-      padding: 12px;
-    }
-
-    .gallery-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      padding: 8px 0;
-    }
-
-    .gallery-date {
-      font-size: 12px;
+    /* Style untuk tab gallery */
+    .nav-tabs .nav-link {
+      border: none;
       color: #6c757d;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .gallery-date i:first-child {
-      margin-right: 8px;
-      color: #6777ef;
-    }
-
-    .gallery-orientation {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 11px;
       font-weight: 500;
-      text-transform: uppercase;
+      padding: 12px 20px;
+      border-radius: 8px 8px 0 0;
+      margin-right: 5px;
     }
 
-    .gallery-meta .text-muted {
-      display: flex;
-      align-items: center;
-      gap: 5px;
+    .nav-tabs .nav-link.active {
+      color: #6777ef;
+      background-color: white;
+      border-bottom: 3px solid #6777ef;
     }
 
-    .gallery-meta .text-muted i {
-      font-size: 12px;
+    .nav-tabs .nav-link i {
+      margin-right: 8px;
     }
 
-    /* -------------------------- */
-    /* 10. Empty State            */
-    /* -------------------------- */
-    .empty-state {
-      text-align: center;
-      padding: 40px 0;
-      color: #6c757d;
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .folder-title {
+        height: auto !important;
+        -webkit-line-clamp: 3 !important;
+      }
+      
+      .section-header {
+        margin: 10px !important;
+      }
+      
+      .section-body {
+        margin: 0 10px !important;
+      }
+      
+      .month-card {
+        margin-left: 5px;
+      }
+
+      .nav-tabs .nav-link {
+        padding: 8px 12px;
+        font-size: 14px;
+      }
     }
 
-    .empty-state i {
-      margin-bottom: 20px;
-      color: #e9ecef;
-    }
-
-    /* -------------------------- */
-    /* 11. Alert Response           */
-    /* -------------------------- */
-    .empty-state {
-      text-align: center;
-      padding: 40px 0;
-      color: #6c757d;
-    }
-
-    .empty-state i {
-      margin-bottom: 20px;
-      color: #e9ecef;
-    }
-
-    </style>
+    /* Style untuk tab gallery */
+.nav-tabs .nav-link {
+  border: none;
+  color: #6c757d;
+  font-weight: 500;
+  padding: 12px 20px;
+  border-radius: 8px 8px 0 0;
+  margin-right: 5px;
+}
 
 
+  /* Add these styles to your existing style section */
+  .month-tabs-container {
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .month-tabs-container::-webkit-scrollbar {
+    height: 6px;
+  }
+  
+  .month-tabs-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  
+  .month-tabs-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+  }
+  
+  .month-tab-btn {
+    cursor: pointer;
+  }
+  
+  .month-tab-btn:hover:not(.active) {
+    background: #e2e8f0 !important;
+  }
+  
+  .month-content {
+    transition: opacity 0.3s ease;
+  }
+  
+  .month-content.active {
+    display: block !important;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
 
-
-
-
-
-
-
-
-
-
-<!-- Tambahkan sebelum </body> -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  </style>
 
 <script>
+    // Simpan state accordion sebelum operasi
+    let activeAccordionState = {
+        year: null,
+        month: null
+    };
 
-// ==================== [1] IMPORT & INISIALISASI ====================
-document.addEventListener('DOMContentLoaded', function () {
-  const dropzone = document.getElementById('dropzone');
-  const fileInput = document.getElementById('fileInput');
-  const previewContainer = document.getElementById('filePreview');
-  const categorySelect = document.getElementById('categorySelect');
-  const folderFilter = document.getElementById('folderFilter');
-  const folderTabs = document.querySelectorAll('.folder-tab');
-
-  // ==================== [2] MULTI DELETE - CHECKBOX ====================
-  const multiDeleteBtn = document.getElementById('multiDeleteBtn');
-  const checkboxes = document.querySelectorAll('.gallery-checkbox-input');
-
-  function handleCheckboxChange() {
-    const checkedBoxes = document.querySelectorAll('.gallery-checkbox-input:checked');
-    const selectedCount = document.getElementById('selectedCount');
-    selectedCount.textContent = checkedBoxes.length;
-
-    if (checkedBoxes.length > 0) {
-      multiDeleteBtn.disabled = false;
-      multiDeleteBtn.style.display = 'inline-flex';
-      document.querySelector('.multi-delete-container').classList.add('sticky');
-
-      checkedBoxes.forEach(checkbox => {
-        checkbox.closest('.gallery-item').style.boxShadow = '0 0 0 3px #dc3545';
-      });
-    } else {
-      multiDeleteBtn.style.display = 'none';
-      document.querySelector('.multi-delete-container').classList.remove('sticky');
-
-      document.querySelectorAll('.gallery-item').forEach(item => {
-        item.style.boxShadow = '';
-      });
-    }
-  }
-
-  checkboxes.forEach(checkbox => {
-    checkbox.addEventListener('change', handleCheckboxChange);
-  });
-
-  function initCheckboxes() {
-    const checkboxes = document.querySelectorAll('.gallery-checkbox-input');
-    multiDeleteBtn.style.display = 'none';
-
-    checkboxes.forEach(checkbox => {
-      checkbox.checked = false;
-      checkbox.addEventListener('change', handleCheckboxChange);
+    // Saat modal tambah folder dibuka, simpan state accordion yang aktif
+    $('#addFolderModal').on('show.bs.modal', function() {
+        const activeYear = $('.year-header[aria-expanded="true"]');
+        const activeMonth = $('.month-header[aria-expanded="true"]');
+        
+        if (activeYear.length) {
+            activeAccordionState.year = activeYear.attr('aria-controls');
+        }
+        if (activeMonth.length) {
+            activeAccordionState.month = activeMonth.attr('aria-controls');
+        }
     });
-  }
 
-  initCheckboxes();
+    // Handle form submission via AJAX
+$(document).ready(function() {
+    $('#folderForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        const jenis = $('input[name="jenis"]').val();
+        
+        $.ajax({
+            url: $(this).attr('action'),
+            method: 'POST',
+            data: $(this).serialize(),
+            success: function(response) {
+                $('#addFolderModal').modal('hide');
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil',
+                    text: response.message
+                }).then(() => {
+                    // Redirect ke tab yang sesuai dengan jenis folder
+                    window.location.href = `/gallery?jenis=${response.jenis}`;
+                });
+            },
+            error: function(xhr) {
+                let errorMsg = 'Gagal membuat folder';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal',
+                    text: errorMsg
+                });
+            }
+        });
+    });
+});
 
-  // ==================== [3] MULTI DELETE - ACTION ====================
-  multiDeleteBtn.addEventListener('click', function () {
-    const checkedBoxes = document.querySelectorAll('.gallery-checkbox-input:checked');
-    const ids = Array.from(checkedBoxes).map(checkbox => checkbox.value);
-
+$(document).on('click', '.delete-folder-btn', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const folderId = $(this).data('id');
+    const jenis = '<%= jenis %>'; // Ambil jenis dari EJS
+    const button = $(this);
+    
+    // Disable button selama proses
+    button.html('<i class="fas fa-spinner fa-spin"></i>').prop('disabled', true);
+    
     Swal.fire({
-      title: `Yakin ingin menghapus ${ids.length} gambar?`,
-      text: "Gambar yang dihapus tidak dapat dikembalikan!",
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: `Ya, Hapus ${ids.length} Gambar`,
-      cancelButtonText: 'Batal'
+        title: 'Hapus Folder?',
+        html: `Anda akan menghapus folder ini beserta semua isinya.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#e74c3c',
+        cancelButtonColor: '#6777ef',
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        reverseButtons: true
     }).then((result) => {
-      if (result.isConfirmed) {
-        Swal.fire({
-          title: 'Sedang menghapus...',
-          html: `Menghapus ${ids.length} gambar`,
-          allowOutsideClick: false,
-          didOpen: () => Swal.showLoading()
-        });
-
-        fetch('/gallery/delete-multiple', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ ids })
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            Swal.fire('Berhasil!', data.message, 'success').then(() => {
-              window.location.reload();
+        if (result.isConfirmed) {
+            $.ajax({
+                url: `/gallery/folder/delete/${folderId}?jenis=${jenis}`,
+                method: 'GET',
+                success: function() {
+                    Swal.fire({
+                        title: 'Berhasil!',
+                        text: 'Folder telah dihapus',
+                        icon: 'success'
+                    }).then(() => {
+                        // Refresh halaman tetap di tab yang sama
+                        window.location.href = `/gallery?jenis=${jenis}`;
+                    });
+                },
+                error: function() {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: 'Terjadi kesalahan saat menghapus folder'
+                    });
+                    button.html('<i class="fas fa-trash"></i> Hapus Folder').prop('disabled', false);
+                }
             });
-          } else {
-            Swal.fire('Gagal!', data.message || 'Gagal menghapus gambar', 'error');
-          }
-        })
-        .catch(error => {
-          Swal.fire('Error!', 'Terjadi kesalahan: ' + error, 'error');
-        });
+        } else {
+            button.html('<i class="fas fa-trash"></i> Hapus Folder').prop('disabled', false);
+        }
+    });
+});
+
+    // Fungsi untuk mengubah nama bulan ke format lowercase tanpa spasi
+    function formatMonthName(monthName) {
+        return monthName.toLowerCase().replace(/\s+/g, '');
+    }
+
+    // Setelah halaman load, buka accordion sesuai parameter URL
+    $(window).on('load', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const yearParam = urlParams.get('year');
+        const monthParam = formatMonthName(urlParams.get('openMonth') || '');
+        
+        if (yearParam && monthParam) {
+            // Cari tahun yang sesuai
+            const yearCards = $('.year-card');
+            yearCards.each(function(index) {
+                const yearText = $(this).find('.year-header').text();
+                if (yearText.includes(yearParam)) {
+                    // Buka accordion tahun
+                    $(`#headingYear${index}`).find('button').click();
+                    
+                    // Set timeout untuk membuka accordion bulan setelah tahun terbuka
+                    setTimeout(() => {
+                        const monthHeaders = $(`#collapseYear${index}`).find('.month-header');
+                        monthHeaders.each(function() {
+                            const monthText = formatMonthName($(this).text());
+                            if (monthText.includes(monthParam)) {
+                                // Buka accordion bulan
+                                $(this).click();
+                                
+                                // Scroll ke element tersebut
+                                $('html, body').animate({
+                                    scrollTop: $(this).offset().top - 100
+                                }, 500);
+                            }
+                        });
+                    }, 300);
+                }
+            });
+        }
+    });
+
+      // Enhanced accordion interaction
+  $(document).ready(function() {
+    // Save scroll position when accordion is clicked
+    $('.year-header, .month-header').on('click', function() {
+      const accordionId = $(this).attr('aria-controls');
+      sessionStorage.setItem('lastOpenedAccordion', accordionId);
+      sessionStorage.setItem('scrollPosition', $(window).scrollTop());
+    });
+
+    // Highlight the clicked accordion more prominently
+    $('.year-header, .month-header').on('click', function() {
+      // Remove all active classes first
+      $('.year-header, .month-header').removeClass('just-clicked');
+      
+      // Add class to the clicked item
+      $(this).addClass('just-clicked');
+      
+      // Remove class after animation
+      setTimeout(() => {
+        $(this).removeClass('just-clicked');
+      }, 500);
+    });
+
+    // Restore scroll position after accordion opens
+    $('.year-header, .month-header').on('shown.bs.collapse', function() {
+      const savedPosition = sessionStorage.getItem('scrollPosition');
+      if (savedPosition) {
+        setTimeout(() => {
+          $('html, body').scrollTop(savedPosition);
+        }, 50);
       }
     });
   });
 
-  // ==================== [4] UPLOAD + PREVIEW ====================
-  dropzone.addEventListener('click', () => fileInput.click());
 
-  dropzone.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    dropzone.classList.add('dragover');
-  });
+    // Tab functionality for months
+  document.addEventListener('DOMContentLoaded', function() {
+    // Month tab switching
+    document.querySelectorAll('.month-tab-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const targetId = this.getAttribute('data-target');
+        
+        // Remove active class from all buttons and contents
+        document.querySelectorAll('.month-tab-btn').forEach(b => {
+          b.classList.remove('active');
+          b.style.background = 'transparent';
+          b.style.color = '#4a5568';
+        });
+        
+        document.querySelectorAll('.month-content').forEach(c => {
+          c.classList.add('d-none');
+          c.classList.remove('active');
+        });
+        
+        // Add active class to clicked button and target content
+        this.classList.add('active');
+        this.style.background = '#6777ef';
+        this.style.color = 'white';
+        
+        document.getElementById(targetId).classList.remove('d-none');
+        document.getElementById(targetId).classList.add('active');
+      });
+    });
 
-  dropzone.addEventListener('dragleave', () => {
-    dropzone.classList.remove('dragover');
-  });
-
-  dropzone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dropzone.classList.remove('dragover');
-    if (e.dataTransfer.files.length > 0) {
-      fileInput.files = e.dataTransfer.files;
-      handleFiles(fileInput.files);
+    // Auto-scroll to current month tab if available
+    const currentMonth = new Date().toLocaleString('id-ID', { month: 'long' });
+    const currentMonthBtn = Array.from(document.querySelectorAll('.month-tab-btn')).find(btn => 
+      btn.textContent.trim().toLowerCase().includes(currentMonth.toLowerCase())
+    );
+    
+    if (currentMonthBtn) {
+      currentMonthBtn.click();
     }
   });
 
-  fileInput.addEventListener('change', () => {
-    if (fileInput.files.length > 0) {
-      handleFiles(fileInput.files);
-    }
-  });
-
-  function handleFiles(files) {
-    previewContainer.innerHTML = '';
-    const fileList = Array.from(files).slice(0, 5);
-
-    fileList.forEach(file => {
-      if (!file.type.startsWith('image/')) return;
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const previewItem = document.createElement('div');
-        previewItem.className = 'preview-item';
-        previewItem.innerHTML = `
-          <img src="${e.target.result}" alt="${file.name}">
-          <div class="remove-btn" onclick="this.parentElement.remove()">
-            <i class="fas fa-times"></i>
-          </div>
-        `;
-        previewContainer.appendChild(previewItem);
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  // ==================== [5] FILTER GALLERY ====================
-  function filterGallery(category) {
-    const items = document.querySelectorAll('.gallery-item');
-    items.forEach(item => {
-      item.style.display = (category === 'all' || item.dataset.category === category) ? 'block' : 'none';
-    });
-  }
-
-  folderFilter.addEventListener('change', (e) => {
-    filterGallery(e.target.value);
-  });
-
-  folderTabs.forEach(tab => {
-    tab.addEventListener('click', (e) => {
-      e.preventDefault();
-      const category = tab.dataset.folder;
-      folderTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      filterGallery(category);
-    });
-  });
-
-  // ==================== [6] TOOLTIP ====================
-  $('[title]').tooltip();
-});
-
-// ==================== [7] MODAL PREVIEW ====================
-document.querySelectorAll('.preview-btn').forEach(btn => {
-  btn.addEventListener('click', function () {
-    const imgSrc = this.getAttribute('data-image');
-    document.getElementById('previewImage').src = imgSrc;
-    document.getElementById('downloadBtn').href = imgSrc;
-    const previewModal = new bootstrap.Modal(document.getElementById('imagePreviewModal'));
-    previewModal.show();
-  });
-});
-
-// Bootstrap tooltip (manual init)
-const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'));
-tooltipTriggerList.map(function (el) {
-  return new bootstrap.Tooltip(el, { trigger: 'hover' });
-});
-
-// ==================== [8] SINGLE DELETE ====================
-document.querySelectorAll('.delete-btn').forEach(btn => {
-  btn.addEventListener('click', function (e) {
-    e.preventDefault();
-    const deleteUrl = this.getAttribute('href');
-
+  // Function to handle folder creation success
+  function handleFolderCreation(response) {
+    $('#addFolderModal').modal('hide');
+    
     Swal.fire({
-      title: 'Yakin ingin menghapus?',
-      text: "Gambar yang dihapus tidak dapat dikembalikan!",
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Ya, Hapus!',
-      cancelButtonText: 'Batal',
-      backdrop: `
-        rgba(0,0,0,0.7)
-        url("/img/nyan-cat.gif")
-        left top
-        no-repeat
-      `
-    }).then((result) => {
-      if (result.isConfirmed) {
-        Swal.fire({
-          title: 'Sedang menghapus...',
-          text: 'Mohon tunggu sebentar',
-          allowOutsideClick: false,
-          didOpen: () => Swal.showLoading()
-        });
+      icon: 'success',
+      title: 'Berhasil',
+      text: response.message
+    }).then(() => {
+      // Extract month and year from the created folder's date
+      const folderDate = new Date(response.folder.tanggal_berangkat);
+      const folderYear = folderDate.getFullYear();
+      const folderMonth = folderDate.toLocaleString('id-ID', { month: 'long' });
+      
+      // Find the year card and month tab
+      const yearCards = $('.year-card');
+      yearCards.each(function(index) {
+        const yearText = $(this).find('.year-header').text();
+        if (yearText.includes(folderYear)) {
+          // Find the month tab
+          const monthTabs = $(this).find('.month-tab-btn');
+          monthTabs.each(function() {
+            if ($(this).text().trim().toLowerCase().includes(folderMonth.toLowerCase())) {
+              // Click the tab and add parameter to URL
+              $(this).click();
+              const newUrl = new URL(window.location.href);
+              newUrl.searchParams.set('openMonth', folderMonth);
+              newUrl.searchParams.set('year', folderYear);
+              window.history.pushState({}, '', newUrl);
+            }
+          });
+        }
+      });
+      
+      // Refresh the page to show new folder
+      window.location.reload();
+    });
+  }
 
-        fetch(deleteUrl, {
-          method: 'GET',
-          headers: { 'Content-Type': 'application/json' }
-        })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            Swal.fire('Terhapus!', 'Gambar berhasil dihapus.', 'success').then(() => {
-              window.location.reload();
-            });
-          } else {
-            Swal.fire('Gagal!', data.message || 'Gagal menghapus gambar', 'error');
+  // Modify the form submission
+  $(document).ready(function() {
+    $('#folderForm').on('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      
+      $.ajax({
+        url: $(this).attr('action'),
+        method: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+          // Store the created folder data in response
+          response.folder = {
+            tanggal_berangkat: $('input[name="tanggal_berangkat"]').val()
+          };
+          handleFolderCreation(response);
+        },
+        error: function(xhr) {
+          let errorMsg = 'Gagal membuat folder';
+          if (xhr.responseJSON && xhr.responseJSON.message) {
+            errorMsg = xhr.responseJSON.message;
           }
-        })
-        .catch(error => {
-          Swal.fire('Error!', 'Terjadi kesalahan saat menghapus: ' + error, 'error');
-        });
-      }
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal',
+            text: errorMsg
+          });
+        }
+      });
     });
   });
-});
 
-// ==================== [9] ALERT DISMISS ====================
-document.querySelectorAll('.alert .close').forEach(closeBtn => {
-  closeBtn.addEventListener('click', function () {
-    this.closest('.alert').remove();
-  });
-});
-
-// ==================== [10] PREVIEW GAMBAR ====================
-document.querySelectorAll('.gallery-actions a').forEach(btn => {
-  btn.addEventListener('click', function(e) {
-    if (this.getAttribute('title') === 'Lihat') {
-      e.preventDefault();
-      const imgSrc = this.getAttribute('href');
-      Swal.fire({
-        imageUrl: imgSrc,
-        imageAlt: 'Preview Gambar',
-        showConfirmButton: false,
-        background: 'transparent',
-        backdrop: `
-          rgba(0,0,0,0.8)
-          url("${imgSrc}")
-          center center
-          no-repeat
-        `,
-        showCloseButton: true,
-        width: '80%'
+  // On page load, check for month/year parameters
+  $(window).on('load', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const yearParam = urlParams.get('year');
+    const monthParam = urlParams.get('openMonth');
+    
+    if (yearParam && monthParam) {
+      const formattedMonth = monthParam.toLowerCase();
+      
+      // Find the matching year and month
+      $('.year-card').each(function() {
+        const yearText = $(this).find('.year-header').text();
+        if (yearText.includes(yearParam)) {
+          $(this).find('.month-tab-btn').each(function() {
+            const btnText = $(this).text().trim().toLowerCase();
+            if (btnText.includes(formattedMonth)) {
+              $(this).click();
+              return false; // break loop
+            }
+          });
+          return false; // break loop
+        }
       });
     }
   });
-});
 
 </script>
+
+
+</body>
+</html>

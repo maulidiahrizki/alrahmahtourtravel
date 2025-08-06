@@ -13,9 +13,6 @@ class LayananKhusus {
     if (!data.harga || data.harga <= 0) {
       throw new Error('Harga harus lebih dari 0');
     }
-      if (!data.link_wa) {
-    throw new Error('Link WA wajib diisi');
-  }
 
     try {
       const [result] = await db.query(
@@ -24,15 +21,13 @@ class LayananKhusus {
           gambar_banner = ?,
           harga = ?,
           deskripsi = ?,
-          jumlah_jamaah_minimal = ?,
-          link_wa = ?`,
+          jumlah_jamaah_minimal = ?`,
         [
           data.jenis,
           data.gambar_banner,
           data.harga,
           data.deskripsi,
-          data.jumlah_jamaah_minimal,
-          data.link_wa
+          data.jumlah_jamaah_minimal
         ]
       );
       return result.insertId;

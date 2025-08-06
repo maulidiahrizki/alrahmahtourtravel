@@ -29,8 +29,7 @@ exports.addForm = (req, res) => {
       judul_program: '',
       deskripsi: '',
       fasilitas: '',
-      non_fasilitas: '',
-      link_wa: ''
+      non_fasilitas: ''
     },
     formType: 'add',
     messages: req.flash()
@@ -43,11 +42,11 @@ exports.addPaketInformasi = async (req, res) => {
     const { 
       judul_program, // Pastikan nama field sesuai dengan form
       deskripsi, 
-      fasilitas, non_fasilitas, link_wa 
+      fasilitas, non_fasilitas
     } = req.body;
 
     // Validasi Dasar
-    if (!judul_program || !deskripsi || !link_wa) {
+    if (!judul_program || !deskripsi) {
       req.flash('error', 'Judul, deskripsi dan link WA wajib diisi');
       return res.redirect('/paket/informasi/add?tab=informasi'); // Tambahkan tab
     }
@@ -62,8 +61,7 @@ exports.addPaketInformasi = async (req, res) => {
       judul_program,
       deskripsi,
       fasilitas: fasilitas ? fasilitas.split(',').map(item => item.trim()) : [],
-      non_fasilitas: non_fasilitas ? non_fasilitas.split(',').map(item => item.trim()) : [],
-      link_wa
+      non_fasilitas: non_fasilitas ? non_fasilitas.split(',').map(item => item.trim()) : []
     };
 
     await PaketInformasi.create(paketData);

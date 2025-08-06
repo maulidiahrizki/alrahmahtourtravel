@@ -2,40 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/database');
 
-// Helper functions untuk gallery
-const getGalleryTitle = (kategori) => {
-    const titles = {
-        'masjid_nabawi': 'Masjid Nabawi',
-        'masjid_quba': 'Masjid Quba',
-        'kebun_kurma': 'Kebun Kurma',
-        'jabal_uhud': 'Jabal Uhud',
-        'percetakan_alquran': 'Percetakan Al-Quran',
-        'jabal_magnet': 'Jabal Magnet',
-        'masjid_qiblatain': 'Masjid Qiblatain',
-        'masjidil_haram': 'Masjidil Haram',
-        'jabal_tsur': 'Jabal Tsur',
-        'jabal_rahmah': 'Jabal Rahmah',
-        'kota_thoif': 'Kota Thoif'
-    };
-    return titles[kategori] || 'Galeri';
-};
 
-const getGalleryLocation = (kategori) => {
-    const locations = {
-        'masjid_nabawi': 'Madinah, Arab Saudi',
-        'masjid_quba': 'Madinah, Arab Saudi',
-        'kebun_kurma': 'Madinah, Arab Saudi',
-        'jabal_uhud': 'Madinah, Arab Saudi',
-        'percetakan_alquran': 'Madinah, Arab Saudi',
-        'jabal_magnet': 'Madinah, Arab Saudi',
-        'masjid_qiblatain': 'Madinah, Arab Saudi',
-        'masjidil_haram': 'Mekah, Arab Saudi',
-        'jabal_tsur': 'Mekah, Arab Saudi',
-        'jabal_rahmah': 'Mekah, Arab Saudi',
-        'kota_thoif': 'Thoif, Arab Saudi'
-    };
-    return locations[kategori] || 'Arab Saudi';
-};
 
 // Landing Page Route
 router.get('/', async (req, res) => {
@@ -61,10 +28,12 @@ router.get('/', async (req, res) => {
             WHERE is_aktif = TRUE 
         `);
 
-        const [gallery] = await db.query(`
-            SELECT gambar, kategori 
-            FROM gallery 
-            ORDER BY tanggal_dibuat DESC 
+                // Ambil data untuk gallery
+        const [galleryYears] = await db.query(`
+            SELECT DISTINCT YEAR(tanggal_berangkat) as year 
+            FROM gallery_folders 
+            ORDER BY year DESC
+            LIMIT 20
         `);
 
 const [testimonials] = await db.query(`
@@ -84,10 +53,8 @@ res.render('landing/index', {
     paketRegular,
     paketLayananKhusus,
     paketInformasi,
-    gallery,
-    testimonials: testimonials || [], // Pastikan selalu ada array
-    getGalleryTitle,
-    getGalleryLocation
+    testimonials: testimonials || [], // Pastikan selalu ada arr
+    galleryYears: galleryYears.map(y => y.year)
 });
 
     } catch (error) {
@@ -173,5 +140,129 @@ router.get('/testimoni-data', async (req, res) => {
         });
     }
 });
+
+
+// API Random Gallery Images
+router.get('/api/gallery/random', async (req, res) => {
+    try {
+        const [images] = await db.query(`
+            SELECT gi.gambar as url, gf.nama_folder as caption
+            FROM gallery_images gi
+            JOIN gallery_folders gf ON gi.id_folder = gf.id_folder
+            ORDER BY RAND()
+            LIMIT 10
+        `);
+        res.json({ success: true, images });
+    } catch (error) {
+        res.status(500).json({ success: false, message: 'Error fetching images' });
+    }
+});
+
+// Gallery Umroh Page
+router.get('/gallery-umroh', async (req, res) => {
+    try {
+        const [folders] = await db.query(`
+            SELECT 
+                f.id_folder as id,
+                f.nama_folder as name,
+                DATE_FORMAT(f.tanggal_berangkat, '%d %M %Y') as date,
+                YEAR(f.tanggal_berangkat) as year,
+                COUNT(i.id_gambar) as count,
+                COALESCE(
+                    (SELECT gambar FROM gallery_images WHERE id_folder = f.id_folder LIMIT 1),
+                    '/images/default-gallery.jpg'
+                ) as thumbnail
+            FROM gallery_folders f
+            LEFT JOIN gallery_images i ON f.id_folder = i.id_folder
+            WHERE f.jenis = 'umroh'
+            GROUP BY f.id_folder
+            ORDER BY f.tanggal_berangkat DESC
+        `);
+
+        const [years] = await db.query(`
+            SELECT DISTINCT YEAR(tanggal_berangkat) as year
+            FROM gallery_folders
+            WHERE jenis = 'umroh'
+            ORDER BY year DESC
+        `);
+
+        res.render('landing/gallery-umroh', {
+            folders,
+            years: years.map(y => y.year),
+            jenis: 'umroh'
+        });
+    } catch (error) {
+        res.status(500).render('error/500');
+    }
+});
+
+// Gallery Haji Page (Mirip Umroh)
+router.get('/gallery-haji', async (req, res) => {
+    try {
+        const [folders] = await db.query(`
+            SELECT 
+                f.id_folder as id,
+                f.nama_folder as name,
+                DATE_FORMAT(f.tanggal_berangkat, '%d %M %Y') as date,
+                YEAR(f.tanggal_berangkat) as year,
+                COUNT(i.id_gambar) as count,
+                COALESCE(
+                    (SELECT gambar FROM gallery_images WHERE id_folder = f.id_folder LIMIT 1),
+                    '/images/default-gallery.jpg'
+                ) as thumbnail
+            FROM gallery_folders f
+            LEFT JOIN gallery_images i ON f.id_folder = i.id_folder
+            WHERE f.jenis = 'haji'
+            GROUP BY f.id_folder
+            ORDER BY f.tanggal_berangkat DESC
+        `);
+
+        const [years] = await db.query(`
+            SELECT DISTINCT YEAR(tanggal_berangkat) as year
+            FROM gallery_folders
+            WHERE jenis = 'haji'
+            ORDER BY year DESC
+        `);
+
+        res.render('landing/gallery-umroh', { // Pakai template yang sama
+            folders,
+            years: years.map(y => y.year),
+            jenis: 'haji'
+        });
+    } catch (error) {
+        res.status(500).render('error/500');
+    }
+});
+
+// Gallery Folder Detail
+router.get('/gallery/folder/:id', async (req, res) => {
+    try {
+        const [folder] = await db.query(`
+            SELECT *, 
+                   DATE_FORMAT(tanggal_berangkat, '%d %M %Y') as tanggal_berangkat,
+                   jenis
+            FROM gallery_folders
+            WHERE id_folder = ?
+        `, [req.params.id]);
+
+        const [images] = await db.query(`
+            SELECT * FROM gallery_images
+            WHERE id_folder = ?
+            ORDER BY tanggal_upload DESC
+        `, [req.params.id]);
+
+        if (!folder[0]) return res.status(404).render('error/404');
+
+        res.render('landing/gallery-folder', {
+            folder: folder[0],
+            images,
+            jenis: folder[0].jenis
+        });
+    } catch (error) {
+        res.status(500).render('error/500');
+    }
+});
+
+
 
 module.exports = router;

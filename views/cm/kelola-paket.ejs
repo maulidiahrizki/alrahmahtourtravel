@@ -6,14 +6,15 @@
 
       <div class="main-content">
         <section class="section">
-          <!-- Header Section -->
-          <div class="section-header">
-            <h1>Kelola Paket Umroh</h1>
-            <div class="section-header-breadcrumb">
-              <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
-              <div class="breadcrumb-item">Paket Umroh</div>
-            </div>
-          </div>
+<div class="container-fluid">  <!-- Ganti container dengan container-fluid -->
+  <div class="section-header" style="border-radius: 5px;">
+    <h1>Kelola Paket Umroh</h1>
+    <div class="section-header-breadcrumb">
+      <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
+      <div class="breadcrumb-item">Paket Umroh</div>
+    </div>
+  </div>
+</div>
 
           <div class="section-body">
             <!-- Tab Navigation -->
@@ -490,7 +491,6 @@
                         <th>Jenis Layanan</th>
                         <th>Harga</th>
                         <th>Minimal Jamaah</th>
-                        <th>Link WA</th>
                         <th style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;">Aksi</th>
                       </tr>
                     </thead>
@@ -538,15 +538,6 @@
                                 <i class="fas fa-users mr-1"></i>
                                 <%= layanan.jumlah_jamaah_minimal %> orang
                               </span>
-                            </td>
-                            <td style="vertical-align: middle;">
-                              <% if (layanan.link_wa) { %>
-                                <a href="<%= layanan.link_wa %>" target="_blank" class="btn btn-sm btn-success">
-                                  <i class="fab fa-whatsapp"></i> WhatsApp
-                                </a>
-                              <% } else { %>
-                                <span class="badge badge-secondary">Belum ada</span>
-                              <% } %>
                             </td>
                             <td style="vertical-align: middle; border-top-right-radius: 10px; border-bottom-right-radius: 10px;">
                               <div class="d-flex" style="gap: 10px;">
@@ -647,7 +638,6 @@
                                 <th>Banner</th>
                                 <th>Judul Program</th>
                                 <th>Deskripsi</th>
-                                <th>Link WA</th>
                                 <th style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;">Aksi</th>
                               </tr>
                             </thead>
@@ -683,15 +673,6 @@
                                       <small class="text-muted">
                                         <%= paket.deskripsi.length > 100 ? paket.deskripsi.substring(0, 100) + '...' : paket.deskripsi %>
                                       </small>
-                                    </td>
-                                    <td style="vertical-align: middle;">
-                                      <% if (paket.link_wa) { %>
-                                        <a href="<%= paket.link_wa %>" target="_blank" class="btn btn-sm btn-success">
-                                          <i class="fab fa-whatsapp"></i> WhatsApp
-                                        </a>
-                                      <% } else { %>
-                                        <span class="badge badge-secondary">Belum ada</span>
-                                      <% } %>
                                     </td>
                                     <td style="vertical-align: middle; border-top-right-radius: 10px; border-bottom-right-radius: 10px;">
                                       <div class="d-flex" style="gap: 10px;">

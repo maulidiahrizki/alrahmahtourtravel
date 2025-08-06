@@ -1,0 +1,110 @@
+
+<body>
+  <div id="app">
+    <div class="main-wrapper main-wrapper-1">
+      <%- include('../partials/navbar') %>
+      <%- include('../partials/sidebar_cm') %>
+
+      <div class="main-content">
+        <section class="section">
+          <div class="section-header">
+            <h1><%= formType === 'add' ? 'Tambah' : 'Edit' %> Folder Gallery</h1>
+            <div class="section-header-breadcrumb">
+              <div class="breadcrumb-item active"><a href="/dashboard">Dashboard</a></div>
+              <div class="breadcrumb-item"><a href="/gallery">Gallery</a></div>
+              <div class="breadcrumb-item"><%= formType === 'add' ? 'Tambah' : 'Edit' %> Folder</div>
+            </div>
+          </div>
+
+          <div class="section-body">
+            <% if (messages.error) { %>
+              <div class="alert alert-danger alert-dismissible show fade">
+                <div class="alert-body">
+                  <button class="close" data-dismiss="alert">
+                    <span>×</span>
+                  </button>
+                  <%= messages.error %>
+                </div>
+              </div>
+            <% } %>
+
+            <div class="card">
+              <div class="card-header">
+                <h4>Form Folder</h4>
+              </div>
+              <div class="card-body">
+                <form method="POST" action="/gallery/folder/<%= formType === 'add' ? 'add' : 'edit/' + folder.id_folder %>">
+                  
+                    <input type="hidden" name="jenis" value="<%= jenis || 'umroh' %>">
+                  
+                  <div class="form-group">
+                    <label>Nama Folder</label>
+                    <input type="text" name="nama_folder" class="form-control" 
+                           value="<%= folder ? folder.nama_folder : '' %>" required>
+                    <small>Contoh: "Umroh Desember 2025"</small>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Tanggal Keberangkatan</label>
+                    <input type="date" name="tanggal_berangkat" class="form-control" 
+                           value="<%= folder ? folder.tanggal_berangkat.toISOString().split('T')[0] : '' %>" required>
+                  </div>
+
+                  <div class="form-group text-right">
+                    <button type="submit" class="btn btn-primary">
+                      <i class="fas fa-save"></i> Simpan
+                    </button>
+                    <a href="/gallery" class="btn btn-secondary ml-2">Kembali</a>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <%- include('../partials/footer') %>
+    </div>
+  </div>
+
+<script>
+    $(document).ready(function() {
+        $('#folderForm').on('submit', function(e) {
+            e.preventDefault();
+            
+            const jenis = $('input[name="jenis"]').val();
+            
+            $.ajax({
+                url: $(this).attr('action'),
+                method: 'POST',
+                data: $(this).serialize(),
+                success: function(response) {
+                    $('#addFolderModal').modal('hide');
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: response.message
+                    }).then(() => {
+                        // Redirect ke tab yang sesuai dengan jenis folder
+                        window.location.href = `/gallery?jenis=${jenis}`;
+                    });
+                },
+                error: function(xhr) {
+                    let errorMsg = 'Gagal membuat folder';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMsg = xhr.responseJSON.message;
+                    }
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: errorMsg
+                    });
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

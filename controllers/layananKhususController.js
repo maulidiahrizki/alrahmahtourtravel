@@ -31,14 +31,9 @@ exports.addForm = (req, res) => {
 // Proses Tambah Layanan
 exports.addLayanan = async (req, res) => {
   try {
-    const { jenis, harga, deskripsi, jumlah_jamaah_minimal, link_wa } = req.body;
+    const { jenis, harga, deskripsi, jumlah_jamaah_minimal } = req.body;
 
     // Validasi input
-    if (!link_wa || !(/^https?:\/\/(wa\.me|chat\.whatsapp\.com|api\.whatsapp\.com)\/.+/i.test(link_wa))) {
-      req.flash('error', 'Link WA tidak valid, harus berupa link wa.me, chat.whatsapp.com atau api.whatsapp.com');
-      return res.redirect(`/paket/layanan/${formType === 'add' ? 'add' : 'edit/' + id}`);
-    }
-
     if (!jenis || !['badal_haji', 'badal_umroh'].includes(jenis)) {
       req.flash('error', 'Jenis layanan tidak valid');
       return res.redirect('/paket/layanan/add');
@@ -82,8 +77,7 @@ exports.addLayanan = async (req, res) => {
       gambar_banner: req.file ? `/uploads/banner/${req.file.filename}` : null,
       harga: parseFloat(harga),
       deskripsi,
-      jumlah_jamaah_minimal: jumlahMinimal,
-      link_wa
+      jumlah_jamaah_minimal: jumlahMinimal
     };
 
     await LayananKhusus.create(layananData);
@@ -127,13 +121,9 @@ exports.editForm = async (req, res) => {
 exports.editLayanan = async (req, res) => {
   try {
     const { id } = req.params;
-    const { jenis, harga, deskripsi, jumlah_jamaah_minimal, link_wa } = req.body;
+    const { jenis, harga, deskripsi, jumlah_jamaah_minimal } = req.body;
 
     // Validasi input
-    if (!link_wa || !(/^https?:\/\/(wa\.me|chat\.whatsapp\.com|api\.whatsapp\.com)\/.+/i.test(link_wa))) {
-      req.flash('error', 'Link WA tidak valid, harus berupa link wa.me, chat.whatsapp.com atau api.whatsapp.com');
-      return res.redirect(`/paket/layanan/${formType === 'add' ? 'add' : 'edit/' + id}`);
-    }
 
     if (!jenis || !['badal_haji', 'badal_umroh'].includes(jenis)) {
       req.flash('error', 'Jenis layanan tidak valid');
@@ -160,8 +150,7 @@ exports.editLayanan = async (req, res) => {
       jenis,
       harga: parseFloat(harga),
       deskripsi,
-      jumlah_jamaah_minimal: jumlahMinimal,
-      link_wa 
+      jumlah_jamaah_minimal: jumlahMinimal
     };
 
     if (req.file) {

@@ -4,7 +4,7 @@ class PaketInformasi {
   // CREATE - Tambah Paket Informasi Baru
 static async create({ 
   gambar_banner, judul_program, deskripsi, 
-  fasilitas, non_fasilitas, link_wa
+  fasilitas, non_fasilitas
 }) {
   try {
     // Pastikan fasilitas dan non_fasilitas berupa array
@@ -20,15 +20,13 @@ static async create({
         deskripsi = ?,
         fasilitas = ?,
         non_fasilitas = ?,
-        link_wa = ?,
         is_aktif = TRUE`,
       [
         gambar_banner, 
         judul_program, 
         deskripsi,
         JSON.stringify(fasilitasArray.map(item => item.trim())),
-        JSON.stringify(nonFasilitasArray.map(item => item.trim())),
-        link_wa
+        JSON.stringify(nonFasilitasArray.map(item => item.trim()))
       ]
     );
     return result.insertId;

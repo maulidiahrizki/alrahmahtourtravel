@@ -98,18 +98,6 @@
                       </div>
 
                       <div class="form-group row mb-4">
-                        <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3">Link WhatsApp</label>
-                        <div class="col-sm-12 col-md-7">
-                          <input type="url" class="form-control" name="link_wa" 
-                            value="<%= formType === 'edit' ? paket.link_wa : '' %>" 
-                            placeholder="https://wa.me/6281234567890" required>
-                          <small class="form-text text-muted">
-                            Link untuk redirect ke WhatsApp saat pengguna klik tombol konsultasi
-                          </small>
-                        </div>
-                      </div>
-
-                      <div class="form-group row mb-4">
                         <label class="col-form-label text-md-right col-12 col-md-3 col-lg-3"></label>
                         <div class="col-sm-12 col-md-7">
                           <button type="submit" class="btn btn-primary">
@@ -150,15 +138,5 @@
       reader.readAsDataURL(this.files[0]);
     });
 
-    // Validasi form
-    $('form').submit(function() {
-      // Validasi link WA
-      const waLink = $('input[name="link_wa"]').val();
-      if (!waLink.includes('wa.me') && !waLink.includes('whatsapp.com')) {
-        alert('Link WhatsApp harus berupa link WA (wa.me atau whatsapp.com)');
-        return false;
-      }
-      return true;
-    });
   </script>
 </body>

@@ -72,6 +72,7 @@ app.use('/paket', require('./routes/paketRoutes'));
 app.use('/gallery', require('./routes/galleryRoutes'));
 app.use('/', require('./routes/layananKhususRoutes'));
 app.use('/testimoni', testimoniRoutes);
+app.use('/phone-tracker', require('./routes/phoneTrackerRoutes'));
 // Tambahkan sebelum error handling
 app.get('/api/paket-informasi', async (req, res) => {
     try {
